@@ -198,6 +198,7 @@
 
       .hero-inner {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         align-content: end;
         min-height: 100svh;
         padding: clamp(96px, 12vh, 150px) clamp(18px, 4vw, 58px) clamp(34px, 7vh, 72px);
@@ -213,9 +214,8 @@
       }
 
       .hero-title {
-        max-width: 11ch;
         margin: 0;
-        font-size: clamp(4.8rem, 15.7vw, 15rem);
+        font-size: 2rem;
         font-weight: 800;
         line-height: 0.78;
         letter-spacing: -0.105em;
@@ -224,6 +224,7 @@
 
       .hero-title span {
         display: block;
+        width: max-content;
         white-space: nowrap;
       }
 
@@ -557,7 +558,6 @@
 
       @media (max-width: 620px) {
         .hero-title {
-          font-size: clamp(4rem, 21vw, 6.5rem);
           line-height: 0.84;
         }
 
@@ -610,6 +610,24 @@
             <span>ALTERNATIVE</span>
             <span>RACING</span>
           </h1>
+          <script>
+            // Measure the actual typeface, including the fallback before Inter loads.
+            const title = document.querySelector(".hero-title");
+            function fitTitle() {
+              const word = title.firstElementChild;
+              const size = parseFloat(getComputedStyle(title).fontSize);
+              const ratio = title.clientWidth / word.getBoundingClientRect().width;
+              title.style.fontSize = Math.min(240, size * ratio * 0.98) + "px";
+            }
+            fitTitle();
+            document.fonts.ready.then(fitTitle);
+            let lastWidth = title.clientWidth;
+            new ResizeObserver(() => {
+              if (title.clientWidth === lastWidth) return;
+              lastWidth = title.clientWidth;
+              fitTitle();
+            }).observe(title.parentElement);
+          </script>
           <p class="hero-copy">
             <span>No Rival. Only Reflection.</span>
             <span>Born from Japanese racing culture.</span>
