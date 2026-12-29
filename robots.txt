@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ozo33333-alt.github.io/alternative-racing-site/sitemap.xml
