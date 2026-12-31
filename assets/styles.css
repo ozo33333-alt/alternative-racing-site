@@ -424,7 +424,17 @@ p {
   text-transform: uppercase;
   color: var(--muted);
 }
-.entries b { color: var(--red); margin-left: 8px; font-size: 1.2rem; }
+/* Draw the arrow without a glyph so iOS cannot substitute an emoji. */
+.entries small::after {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-left: 10px;
+  vertical-align: -1px;
+  background: var(--red);
+  clip-path: polygon(15% 0, 100% 0, 100% 85%, 82% 85%, 82% 31%, 13% 100%, 0 87%, 69% 18%, 15% 18%);
+}
 .entries a:hover h2, .reading a:focus-visible, .info a { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: .22em; }
 .byline, .story aside { color: #bdb9b5; font-size: .92rem; line-height: 1.6; margin-top: 28px; }
 .story aside { border-left: 2px solid var(--red); padding-left: 16px; }
