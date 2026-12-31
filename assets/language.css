@@ -1,0 +1,81 @@
+.site-header:has(.language-picker) {
+  column-gap: 20px;
+  mix-blend-mode: normal;
+  background: var(--bg);
+}
+.site-header .brand-mark { margin-right: auto; }
+.language-picker {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font: 700 12px Inter, sans-serif;
+  margin-block: -12px;
+}
+.language-picker button {
+  position: relative;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+  min-width: 40px;
+  min-height: 44px;
+  font: inherit;
+}
+.language-picker button:is(:hover, [aria-pressed="true"]) { color: var(--ink); }
+.language-picker button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  left: 11px;
+  right: 11px;
+  height: 2px;
+  background: var(--red);
+}
+.language-picker button:focus-visible { outline: 1px solid var(--ink); }
+@media (max-width: 900px) {
+  .site-header:has(.language-picker) {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 16px 6px;
+  }
+  .language-picker { margin-right: -9px; }
+  .site-header .site-nav { order: 1; width: 100%; }
+}
+@media (max-width: 390px) {
+  .site-header .brand-mark { font-size: .66rem; letter-spacing: 0; gap: 8px; }
+}
+html[lang="ja"] :is(.page-title, .section-title, .product-copy h3, .info h1, .story h1, .entries h2, .entries h3, .story .article-body h2, .story .article-body h3) {
+  letter-spacing: 0;
+  line-height: 1.5;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+html[lang="ja"] :is(.page-title, .section-title) {
+  max-width: none;
+  font-size: 4rem;
+  line-height: 1.3;
+}
+html[lang="ja"] :is(.site-nav, .footer-links, .eyebrow, .world-item b, .button, .entries span, .entries small) { letter-spacing: 0; }
+html[lang="ja"] :is(.hero-copy span:first-child, .page-lead strong) {
+  white-space: pre-line;
+  line-height: 1.65;
+}
+html[lang="ja"] .page-lead strong { font-size: 1.45rem; }
+html[lang="ja"] .hero-copy { max-width: 100%; }
+html[lang="en"] .story h1[style] { word-break: normal !important; }
+html[lang="ja"] .world-item b { white-space: nowrap; }
+html[lang="ja"] .world-statement { font-size: 2rem; line-height: 1.8; }
+html[lang="ja"] .hero-copy span:not(:first-child) { font: 500 1rem/1.8 Inter, sans-serif; }
+html[lang="ja"] .hero-copy span:nth-child(2) { margin-top: 16px; }
+@media (max-width: 1200px) {
+  html[lang="ja"] :is(.page-title, .section-title) { font-size: 2.7rem; }
+  html[lang="ja"] .page-lead strong { font-size: 1.25rem; }
+}
+@media (max-width: 620px) {
+  html[lang="ja"] :is(.page-title, .section-title, .info h1) { font-size: 2rem; }
+  html[lang="ja"] .world-statement { font-size: 1.35rem; }
+}
+@media (max-width: 400px) {
+  html[lang="ja"] :is(.hero-copy span:first-child, .page-lead strong) { font-size: 1.075rem; }
+  html[lang="ja"] .hero-copy span:not(:first-child) { font-size: .875rem; }
+}

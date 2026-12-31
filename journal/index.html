@@ -19,6 +19,9 @@
     />
     <link rel="stylesheet" href="../assets/styles.css?v=journal-5" />
     <link rel="stylesheet" href="../assets/journal-entries.css" />
+    <link rel="stylesheet" href="../assets/language.css">
+    <script defer src="../assets/translations.js"></script>
+    <script defer src="../assets/language.js"></script>
   </head>
   <body class="journal">
     <header class="site-header">
@@ -37,7 +40,7 @@
         <p>Race Your Own Path.</p>
       </header>
       <nav class="filters" aria-label="Filter by category" hidden>
-        <button type="button" aria-pressed="true">All</button>
+        <button type="button" aria-pressed="true" data-all>All</button>
         <button type="button" aria-pressed="false">Rollers &amp; Trainers</button>
         <button type="button" aria-pressed="false">Fixed Gear</button>
         <button type="button" aria-pressed="false">Keirin</button>
@@ -103,7 +106,7 @@
             button.setAttribute("aria-pressed", String(button === selected));
           }
           for (const row of document.querySelectorAll(".entries a")) {
-            row.hidden = selected.textContent !== "All" && row.querySelector("span").textContent !== selected.textContent;
+            row.hidden = !selected.hasAttribute("data-all") && row.querySelector("span").textContent !== selected.textContent;
           }
         });
       </script>
