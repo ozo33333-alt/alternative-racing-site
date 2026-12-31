@@ -112,6 +112,14 @@ a {
   text-decoration: none;
 }
 
+.site-footer > a {
+  padding-block: 14px;
+  margin-block: -14px;
+  text-decoration: none;
+}
+
+.site-footer > a:hover,
+.site-footer > a:focus-visible,
 .site-nav a:hover,
 .site-nav a:focus-visible,
 .footer-links a:hover,
