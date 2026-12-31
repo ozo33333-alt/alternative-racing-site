@@ -8,6 +8,11 @@ Run `python -m http.server 8765 --bind 127.0.0.1` at the repository root and ope
 
 ## Journal and SEO
 
+Keep outlines linked in the Journal with `<meta name="robots" content="noindex">` until the text is ready.
+To publish, remove that tag from the completed article, clear Outline on the article and listing,
+update visible and structured dates, then run `node scripts/seo.mjs`. Verify the canonical URL
+appears in sitemap.xml and commit the regenerated sitemap with the article.
+
 Copy journal/article-template.html to a keyword slug in journal/. Remove the noindex meta tag, set the canonical and og:url to the new absolute URL, and update the metadata, JSON-LD, dates, headings, image alt and links. Add a row in journal/index.html and update adjacent articles. Remove Outline when the text is published.
 
 Run `node scripts/seo.mjs` and commit the generated HTML, sitemap.xml and robots.txt. For a domain move, change only the base constant in that script (keep the trailing slash) and run it again. Update the public URL documented below. Redirects, the template and the independent hitsudan-board app are excluded. Project Pages serves robots.txt below the project path. Serve it at the domain root once a domain is available.
