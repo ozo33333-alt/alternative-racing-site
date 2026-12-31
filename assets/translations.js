@@ -1,6 +1,10 @@
 // Match whole passages, not individual words: "bank" and "body" depend on context.
 window.altRTranslations = {
   "ja": {
+    "The Origin": "原点",
+    "/ Philosophy": "/ ブランド哲学",
+    "Statement": "理念",
+    "Read The Origin": "「原点」を読む",
     "Language preference": "表示言語の設定",
     "This browser stores your language preference on this device so it can be used on your next visit. You can remove it by clearing site data.": "次回も同じ言語で表示するため、お選びいただいた言語をこの端末のブラウザに保存します。設定はサイトデータを消去すると削除できます。",
     "Equipment": "ギア",
@@ -229,6 +233,27 @@ window.altRTranslations = {
     "Terms details": "利用規約の詳細"
   },
   "en": {
+    "原点": "The Origin",
+    "ALTERNATIVE RACINGとは": "What is ALTERNATIVE RACING?",
+    "他者との競争ではなく、自分自身との対峙を目的とした、もうひとつの精神的レースである。": "It’s another race, one that takes place within. Its purpose is to face yourself, not to compete against others.",
+    "そして、Threefold Karmaとは": "And what is Threefold Karma?",
+    "人は「身（行動）・口（言葉）・意（思考）」という三業によって現実を創る。": "We shape our reality through three kinds of action: body (what we do), speech (what we say) and mind (what we think).",
+    "そのすべてを一致させ、磨き上げることで、初めて本来の力は解放される。": "Only when we bring all three into alignment and refine each one do we unlock our full strength.",
+    "競技の中で戦っている相手は、他者ではない。": "When we race, the opponent we’re up against isn’t another rider.",
+    "恐れ・弱さ・迷いという、自分自身の内なる存在そのものである。": "It’s the fear, the weakness and the doubt within us.",
+    "ここが重要！": "Here’s what matters!",
+    "心を整え、言葉を選び、行動で証明する。": "Settle your mind. Choose your words. Prove it with what you do.",
+    "その積み重ねこそがカルマを形成し、未来を変える！": "Do that again and again. That’s how you shape your karma and change your future!",
+    "Threefold Karmaは、その象徴。": "That’s what Threefold Karma stands for.",
+    "すべての選択と行為は、必ず自分に返ってくる。": "Every choice you make and everything you do comes back to you.",
+    "だからこそ、すべてにおいて妥協せず、真剣に向き合う。": "That’s why I take everything I do seriously. No compromises.",
+    "それが、ALTERNATIVE RACINGの哲学である。": "That is the philosophy of ALTERNATIVE RACING.",
+    "本当のレースはもうひとつある。内なる自分に！": "There’s another race, the real one. It’s inside you!",
+    "そうだろ!?": "You know what I mean, right?",
+    "どんな環境に身を置いても、自分がやらなきゃ何も変わらない。人が変えてくれるわけでもないし。": "You can put yourself in the best environment in the world. If you don’t do the work yourself, nothing changes. Nobody else is going to do it for you.",
+    "教えを乞うてみても、結局、やっぱり自分次第だよ。": "You can ask someone to teach you. In the end, it’s still up to you.",
+    "競技も同じ。": "Racing’s the same.",
+    "相手が強さに恵まれてるわけじゃなくて、自分に何かが足りないんだよ。": "It’s not that the other rider was blessed with strength. It’s that I’m missing something.",
     "公開日": "Published",
     "更新日": "Updated",
     "ピストバイクで最初に危ないのは、足を止める癖です。頭では固定ギアだと分かっていても、小さい頃からフリーギアに慣れているため、つい足を止めてしまいます。": "The first habit that can get you into trouble on a fixed-gear bike is coasting. You know the gear is fixed, but after a lifetime of riding bikes with a freewheel, you stop pedalling without thinking.",
