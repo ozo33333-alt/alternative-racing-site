@@ -8,6 +8,18 @@ Run `python -m http.server 8765 --bind 127.0.0.1` at the repository root and ope
 
 ## Journal and SEO
 
+### Language switch
+
+The public header defaults to English. EN / JP stores the choice in localStorage under
+`alt-r.language`. Source HTML remains readable in its original language without JavaScript.
+Add complete text passages to `assets/translations.js` under the **target** language:
+`ja` for English originals and `en` for Japanese originals. Match punctuation and collapse
+whitespace to one space. Translate each side of an inline link separately. Unmatched text
+stays in its original language. For bilingual titles keep the English subtitle in
+`p[lang="en"]` beside the Japanese headline. Test both directions and the Journal filters.
+
+### Publishing
+
 Keep outlines unlisted with `<meta name="robots" content="noindex">` until the text is ready.
 To publish, remove that tag and the Outline label, add the article in journal/index.html only,
 restore its category filter if needed, connect related and previous/next links,
