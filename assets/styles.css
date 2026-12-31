@@ -118,6 +118,21 @@ a {
   text-decoration: none;
 }
 
+.site-footer > .terms-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  .site-footer > .terms-home {
+    align-self: stretch;
+    margin-block: 0;
+  }
+}
+
 .site-footer > a:hover,
 .site-footer > a:focus-visible,
 .site-nav a:hover,
