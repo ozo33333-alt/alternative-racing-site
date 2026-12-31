@@ -9,10 +9,12 @@ Run `python -m http.server 8765 --bind 127.0.0.1` at the repository root and ope
 ## Journal and SEO
 
 Keep outlines unlisted with `<meta name="robots" content="noindex">` until the text is ready.
-To publish, remove that tag and the Outline label, add the article to the Journal and homepage,
+To publish, remove that tag and the Outline label, add the article in journal/index.html only,
 restore its category filter if needed, connect related and previous/next links,
 update visible and structured dates, then run `node scripts/seo.mjs`. Verify the canonical URL
-appears in sitemap.xml and commit the regenerated sitemap with the article.
+appears in sitemap.xml and commit the regenerated homepage and sitemap with the article.
+The script copies the marked Journal list into index.html in the same order. Use filenames relative
+to journal/ for article links. Both lists use assets/journal-entries.css.
 
 Copy journal/article-template.html to a keyword slug in journal/. Remove the noindex meta tag, set the canonical and og:url to the new absolute URL, and update the metadata, JSON-LD, dates, headings, image alt and links. Add a row in journal/index.html and update adjacent articles. Remove Outline when the text is published.
 
