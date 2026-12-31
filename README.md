@@ -8,8 +8,9 @@ Run `python -m http.server 8765 --bind 127.0.0.1` at the repository root and ope
 
 ## Journal and SEO
 
-Keep outlines linked in the Journal with `<meta name="robots" content="noindex">` until the text is ready.
-To publish, remove that tag from the completed article, clear Outline on the article and listing,
+Keep outlines unlisted with `<meta name="robots" content="noindex">` until the text is ready.
+To publish, remove that tag and the Outline label, add the article to the Journal and homepage,
+restore its category filter if needed, connect related and previous/next links,
 update visible and structured dates, then run `node scripts/seo.mjs`. Verify the canonical URL
 appears in sitemap.xml and commit the regenerated sitemap with the article.
 
