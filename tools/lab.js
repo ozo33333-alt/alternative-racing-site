@@ -159,8 +159,15 @@ $("splits").addEventListener("input",e=>{
   draw(false);
 });
 $("resetPlan").onclick=()=>{resetPace();draw()};
+let prevEvent=$("event").value;
 fields.forEach(el=>el.addEventListener("input",()=>{
-  if(el.id==="event") $("startType").value=el.value==="200"?"flying":"standing";
+  if(el.id==="event"){
+    $("startType").value=el.value==="200"?"flying":"standing";
+    // Keep the same average speed when switching distance in time mode.
+    if($("mode").value==="time" && positive($("goal").value))
+      $("goal").value=String(+($("goal").value*Number(el.value)/Number(prevEvent)).toFixed(6));
+    prevEvent=el.value;
+  }
   if(["event","track","custom","partial","startType"].includes(el.id) ||
     (el.id==="mode" && (rival||pace==="example"))) resetPace();
   if(el.id==="mode" && model.seconds) {
@@ -340,8 +347,8 @@ function results(){
     }
     const out=actual.querySelector("output");
     const rate=model.byRpm||model.bySpeed;
-    out.innerHTML=r?(finished()?"":fixed(r.lap))+(rate?"":diffText(r.delta)):"—";
-    total.querySelector("output").innerHTML=r?fixed(r.total)+(rate?"":diffText(r.gap)):"—";
+    out.innerHTML=r?(finished()?"":"<b>"+fixed(r.lap)+"</b>")+(rate?"":diffText(r.delta)):"—";
+    total.querySelector("output").innerHTML=r?"<b>"+fixed(r.total)+"</b>"+(rate?"":diffText(r.gap)):"—";
     if(rate){
       const plan=model.plan?.[i];
       const labels=t(["Plan","Split","Split Δ","Avg","Avg Δ"],["区間目標","区間平均","区間差","累積平均","累積差"]);
@@ -394,7 +401,7 @@ function plot(data){
     model.byRpm?t("Cumulative avg cadence gap · rpm","累積平均ケイデンス差 · rpm"):t("Cumulative gap","累積タイム差");
   const legend=rate?t("+ Above target / − Below target","＋ 目標超過 ／ − 目標未満"):t("+ Behind / − Ahead","＋ 遅れ ／ − 先行");
   const points=data.map(r=>[r.at,model.best?r.speedDelta:model.bySpeed?r.speedGap:model.byRpm?r.rpmGap:r.gap]);
-  const high=Math.max(1,...points.map(([,g])=>Math.ceil(Math.abs(g)*10)/10));
+  const high=Math.max(1,...points.map(([,g])=>Math.ceil(Math.abs(g)*11.5)/10));
   const left=Math.max(48,8*signed(high).length+6);
   const x=d=>left+(width-left-31)*d/model.distance;
   const y=gap=>106-77*gap/high;

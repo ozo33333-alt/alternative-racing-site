@@ -134,6 +134,7 @@ function replaceCurrent(r){
     if(!model.plan)resetPace();
   }
   for(const key of noteKeys)$(key).value=r?.notes[key]||"";
+  prevEvent=$("event").value;
   edits=[]; stamps=[]; origin=null;
   $("notice").textContent="";
   draw();
