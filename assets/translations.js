@@ -64,6 +64,7 @@ window.altRTranslations = {
     "Explore Equipment": "ギアを見る",
     "Read the Philosophy": "ブランド哲学を読む",
     "Read the Journal": "ジャーナルを読む",
+    "View all articles": "すべての記事を見る",
     "Gear for those who resonate": "共鳴する者へ。",
     "Small-batch gear shaped by racing, silence, and discipline.": "競輪の緊張感と静寂、日々の鍛錬から生まれた、少量生産のギア。",
     "Race Jersey": "レースジャージ",

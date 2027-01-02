@@ -20,7 +20,14 @@
     <link rel="stylesheet" href="../assets/styles.css?v=journal-5" />
     <link rel="stylesheet" href="../assets/journal-entries.css" />
     <link rel="stylesheet" href="../assets/language.css">
-    <script defer src="../assets/translations.js?v=noise1"></script>
+    <style>
+      .mast p:last-child { line-height: 1.6; text-wrap: balance; }
+      html[lang="ja"] .mast p:last-child { font-style: normal; word-break: keep-all; }
+      @media (max-width: 600px) {
+        html[lang="ja"] .mast p:last-child { font-size: 1rem; line-height: 1.85; }
+      }
+    </style>
+    <script defer src="../assets/translations.js?v=journal-preview"></script>
     <script defer src="../assets/language.js"></script>
   </head>
   <body class="journal">
@@ -39,7 +46,8 @@
       <header class="mast">
         <p class="eyebrow">Journal / ALT-R</p>
         <h1>Notes from the Bank</h1>
-        <p>Race Your Own Path.</p>
+        <p>Competition. Discipline. Curiosity. Inner conflict.<br>
+          Notes on the other race. The one within.</p>
       </header>
       <nav class="filters" aria-label="Filter by category" hidden>
         <button type="button" aria-pressed="true" data-all>All</button>
