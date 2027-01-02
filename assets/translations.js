@@ -35,6 +35,7 @@ window.altRTranslations = {
     "Born from Japanese racing culture.": "日本の競輪文化から生まれた。",
     "Built for movement, silence, and discipline.": "動き、静寂、鍛錬のために。",
     "Explore Equipment": "ギアを見る",
+    "Read the Philosophy": "ブランド哲学を読む",
     "Read the Journal": "ジャーナルを読む",
     "Gear for those who resonate": "共鳴する者へ。",
     "Small-batch gear shaped by racing, silence, and discipline.": "競輪の緊張感と静寂、日々の鍛錬から生まれた、少量生産のギア。",
