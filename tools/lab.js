@@ -53,7 +53,7 @@ function calculate(v, manual) {
   const rest=distance-full*track;
   const lengths=Array(full).fill(track);
   if(rest>1e-6) lengths[v.partial==="first"?"unshift":"push"](rest);
-  const base={distance,track,seconds,cadence,speed,average:seconds*track/distance,lengths,rest};
+  const base={distance,track,seconds,cadence,speed,rollout,byRpm:v.mode==="cadence",average:seconds*track/distance,lengths,rest};
   let left=seconds, unassigned=0;
   for(const [i,d] of lengths.entries()) {
     if(!manual[i]) unassigned+=d;
@@ -67,7 +67,7 @@ function calculate(v, manual) {
     const target=manual[i]?Number(manual[i]):left*d/unassigned;
     at+=d;
     goal+=target;
-    return {d,at,target,goal};
+    return {d,at,target,goal,targetRpm:60*d/(rollout*target),avgTargetRpm:60*at/(rollout*goal)};
   });
   return {...base,plan};
 }
@@ -94,6 +94,7 @@ function splitRows() {
       <label><small>${t("Plan · s","目標秒")}</small><input inputmode="decimal" data-plan="${i}"></label>
       <div class="actual"><small>${t("Split · s","実測秒")}</small><output>—</output></div>
       <div class="total"><small>${t("Total · s","累積秒")}</small><output>—</output></div>
+      ${model.byRpm?'<div class="rpm-row"></div>':""}
     </div>`).join("");
 }
 function draw(rebuild=true) {
@@ -259,8 +260,12 @@ function differences(){
   let total=0;
   return laps.map((lap,i)=>{
     total+=lap;
-    const {target,goal,at,d}=model.plan[i];
-    return {lap,total,at,d,target,goal,delta:lap-target,gap:total-goal};
+    const {target,goal,at,d,targetRpm,avgTargetRpm}=model.plan[i];
+    // Use distance and elapsed time, not a sum or simple mean of split rates.
+    const rpm=60*d/(model.rollout*lap);
+    const avgRpm=60*at/(model.rollout*total);
+    return {lap,total,at,d,target,goal,delta:lap-target,gap:total-goal,
+      rpm,avgRpm,rpmDelta:rpm-targetRpm,rpmGap:avgRpm-avgTargetRpm};
   });
 }
 function diffText(n){
@@ -271,6 +276,7 @@ function results(){
   const data=ok?differences():[];
   const end=data.at(-1);
   $("result").innerHTML=end?(finished()?t("Final","最終"):t("Elapsed","経過"))+" · "+fixed(end.total)+" s　"+t("Total Δ","累積差")+" "+signed(end.gap)+" s":"";
+  if(end && model.byRpm) $("result").textContent=t("Avg ","平均 ")+fixed(end.avgRpm)+" rpm　"+t("Δ ","目標差 ")+signed(end.rpmGap)+" rpm";
   $("clock").textContent=invalidEdits()?"—":clock(elapsed());
   document.querySelectorAll(".split").forEach((row,i)=>{
     const r=data[i];
@@ -283,8 +289,18 @@ function results(){
       input.setAttribute("aria-label",t("Measured split ","実測区間 ")+(i+1));
     }
     const out=actual.querySelector("output");
-    out.innerHTML=r?(finished()?"":fixed(r.lap))+diffText(r.delta):"—";
-    total.querySelector("output").innerHTML=r?fixed(r.total)+diffText(r.gap):"—";
+    out.innerHTML=r?(finished()?"":fixed(r.lap))+(model.byRpm?"":diffText(r.delta)):"—";
+    total.querySelector("output").innerHTML=r?fixed(r.total)+(model.byRpm?"":diffText(r.gap)):"—";
+    if(model.byRpm){
+      const plan=model.plan?.[i];
+      const labels=t(["Plan","Split","Split Δ","Avg","Avg Δ"],["区間目標","区間平均","区間差","累積平均","累積差"]);
+      const rates=[plan?.targetRpm,r?.rpm,r?.rpmDelta,r?.avgRpm,r?.rpmGap];
+      row.querySelector(".rpm-row").innerHTML='<small>'+t("Calculated · rpm","算出値 · rpm")+'</small>'+rates.map((n,j)=>{
+        const delta=j===2||j===4;
+        return '<div><small>'+labels[j]+'</small><b class="'+(delta&&Math.abs(n)>=.005?(n>0?"good":"bad"):"")+'">'+
+          (n===undefined?"—":delta?signed(n):fixed(n))+'</b></div>';
+      }).join("");
+    }
     row.classList.toggle("next",running&&i===laps.length);
   });
   plot(data);
@@ -318,14 +334,19 @@ function plot(data){
   const chart=$("chart");
   if(!model.plan){chart.replaceChildren();return}
   const width=chart.clientWidth<540?330:680;
-  const x=d=>43+(width-74)*d/model.distance;
-  const high=Math.max(1,...data.map(r=>Math.ceil(Math.abs(r.gap)*10)/10));
+  const rpm=model.byRpm;
+  const unit=rpm?"rpm":"s";
+  const heading=rpm?t("Cumulative avg cadence gap · rpm","累積平均ケイデンス差 · rpm"):t("Cumulative gap","累積タイム差");
+  const legend=rpm?t("+ Above target / − Below target","＋ 目標超過 ／ − 目標未満"):t("+ Behind / − Ahead","＋ 遅れ ／ − 先行");
+  const points=data.map(r=>[r.at,rpm?r.rpmGap:r.gap]);
+  const high=Math.max(1,...points.map(([,g])=>Math.ceil(Math.abs(g)*10)/10));
+  const left=Math.max(48,8*signed(high).length+6);
+  const x=d=>left+(width-left-31)*d/model.distance;
   const y=gap=>106-77*gap/high;
-  const points=[[0,0],...data.map(r=>[r.at,r.gap])];
-  let svg='<svg role="img" aria-label="'+t("Cumulative gap in seconds","累積タイム差（秒）")+'" viewBox="0 0 '+width+' 246">';
+  let svg='<svg role="img" aria-label="'+heading+'" viewBox="0 0 '+width+' 246">';
   for(const value of [high,0,-high]){
-    svg+='<line x1="43" x2="'+(width-16)+'" y1="'+y(value)+'" y2="'+y(value)+'" stroke="'+(value?"#555":"#ffdb43")+'"/>';
-    svg+='<text text-anchor="end" x="39" y="'+(y(value)+4)+'">'+(value?signed(value):"0 s")+'</text>';
+    svg+='<line x1="'+left+'" x2="'+(width-16)+'" y1="'+y(value)+'" y2="'+y(value)+'" stroke="'+(value?"#555":"#ffdb43")+'"/>';
+    svg+='<text text-anchor="end" x="'+(left-5)+'" y="'+(y(value)+4)+'">'+(value?signed(value):"0 "+unit)+'</text>';
   }
   let prev=-100;
   for(const d of [0,...model.plan.map(r=>r.at)]){
@@ -335,12 +356,14 @@ function plot(data){
     svg+='<text text-anchor="middle" x="'+x(d)+'" y="221">'+(+d.toFixed(2))+'m</text>';
   }
   if(data.length){
-    svg+='<polyline stroke="currentColor" stroke-width="2" fill="none" points="'+points.map(([d,g])=>x(d)+","+y(g)).join(" ")+'"/>';
-    for(const [d,g] of points.slice(1)){
-      svg+='<circle cx="'+x(d)+'" cy="'+y(g)+'" r="4" fill="'+(g>0?"#ff6678":"#7edcbf")+'"><title>'+fixed(d)+' m: '+signed(g)+' s</title></circle>';
+    const line=rpm?points:[[0,0],...points];
+    svg+='<polyline stroke="currentColor" stroke-width="2" fill="none" points="'+line.map(([d,g])=>x(d)+","+y(g)).join(" ")+'"/>';
+    for(const [d,g] of points){
+      const color=Math.abs(g)<.005?"#ffdb43":(rpm?g<0:g>0)?"#ff6678":"#7edcbf";
+      svg+='<circle cx="'+x(d)+'" cy="'+y(g)+'" r="4" fill="'+color+'"><title>'+fixed(d)+' m: '+signed(g)+' '+unit+'</title></circle>';
     }
   }
-  chart.innerHTML='<div class="row"><h2>'+t("Cumulative gap","累積タイム差")+'</h2><small>'+t("+ Behind / − Ahead","＋ 遅れ ／ − 先行")+'</small></div>'+svg+'</svg>';
+  chart.innerHTML='<div class="row"><h2>'+heading+'</h2><small>'+legend+'</small></div>'+svg+'</svg>';
 }
 window.addEventListener("resize",()=>plot(model.plan&&!invalidEdits()?differences():[]));
 translate();

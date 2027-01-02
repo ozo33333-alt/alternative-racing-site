@@ -218,7 +218,22 @@ function showReport(){
   });
   const graph=$("chart").cloneNode(true);
   graph.id="reportChart";
-  sheet.append(table,graph);
+  sheet.append(table);
+  if(model.byRpm){
+    sheet.append(node("h3",t("Calculated cadence · rpm","算出ケイデンス · rpm")));
+    const rates=node("table");
+    const labels=rates.createTHead().insertRow();
+    for(const label of t(["#","Plan","Split","Split Δ","Avg plan","Avg","Avg Δ"],
+      ["#","区間目標","区間平均","区間差","累積目標","累積平均","累積差"]))labels.append(node("th",label));
+    const rows=rates.createTBody();
+    model.plan.forEach((plan,i)=>{
+      const row=rows.insertRow(),r=data[i];
+      for(const value of [i+1,fixed(plan.targetRpm),r?fixed(r.rpm):"—",r?signed(r.rpmDelta):"—",
+        fixed(plan.avgTargetRpm),r?fixed(r.avgRpm):"—",r?signed(r.rpmGap):"—"])row.insertCell().textContent=value;
+    });
+    sheet.append(rates);
+  }
+  sheet.append(graph);
   sheet.append(node("h3",t("Race checklist","準備チェックリスト")));
   checklist.forEach(item=>sheet.append(node("p",(item.done?"[x] ":"[ ] ")+itemName(item))));
   for(const k of noteKeys)sheet.append(node("h3",$(k).previousElementSibling.textContent),node("p",$(k).value||"—"));
