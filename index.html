@@ -437,16 +437,39 @@
 
         .world-statement {
           grid-column: 2;
-          grid-row: 1 / 3;
+          align-self: center;
         }
 
         .world-list {
-          grid-column: 1;
-          grid-row: 2;
+          grid-column: 1 / -1;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .world-group + .world-group {
+          border-left: 1px solid var(--line);
+        }
+
+        .world-grid .world-statement {
+          font-size: 3.25rem;
+        }
+
+        html[lang="ja"] .world-grid .world-statement {
+          font-size: 2.5rem;
+          line-height: 1.55;
         }
       }
 
+      @media (min-width: 981px) and (max-width: 1260px) {
+        .world-grid .world-statement { font-size: 2.4rem; }
+        html[lang="ja"] .world-grid .world-statement { font-size: 2rem; }
+      }
+
+      @media (min-width: 1600px) {
+        .world-grid .world-statement { font-size: 4rem; }
+      }
+
       .world-statement {
+        text-wrap: balance;
         max-width: 760px;
         margin: 0;
         font-family: "Noto Serif JP", serif;
@@ -457,17 +480,24 @@
 
       .world-list {
         display: grid;
-        gap: 1px;
-        background: var(--line);
         border: 1px solid var(--line);
+      }
+
+      .world-group {
+        display: grid;
+      }
+
+      .world-item + .world-item {
+        border-top: 1px solid var(--line);
       }
 
       .world-item {
         display: grid;
+        align-items: center;
         grid-template-columns: 10ch minmax(0, 1fr);
         gap: 18px;
         padding: clamp(18px, 3vw, 28px);
-        background: rgba(0, 0, 0, 0.56);
+        background: rgba(18, 18, 18, 0.46);
       }
 
       .world-item b {
@@ -478,7 +508,7 @@
       }
 
       .world-item span {
-        color: var(--dim);
+        color: #c2bfbb;
         line-height: 1.75;
       }
 
@@ -549,6 +579,10 @@
       }
 
       @media (max-width: 980px) {
+        .world-group + .world-group {
+          border-top: 1px solid var(--line);
+        }
+
         .section-head,
         .world-grid {
           grid-template-columns: 1fr;
@@ -736,33 +770,37 @@
               One more race.<br>The time to beat is yours.
             </p>
             <div class="world-list" aria-label="Philosophy signals">
-              <div class="world-item">
-                <b>Body</b>
-                <span>Your body is the only vehicle you have in this world. Train it to carry you where you’ve sworn to go.</span>
+              <div class="world-group">
+                <div class="world-item">
+                  <b>Body</b>
+                  <span>Your body is the only vehicle you have in this world. Train it to carry you where you’ve sworn to go.</span>
+                </div>
+                <div class="world-item">
+                  <b>Speech</b>
+                  <span>Say it out loud. Make it a vow.</span>
+                </div>
+                <div class="world-item">
+                  <b>Mind</b>
+                  <span>Before you ever say it out loud, you see the rider you want to become.</span>
+                </div>
               </div>
-              <div class="world-item">
-                <b>Speech</b>
-                <span>Say it out loud. Make it a vow.</span>
-              </div>
-              <div class="world-item">
-                <b>Mind</b>
-                <span>Before you ever say it out loud, you see the rider you want to become.</span>
-              </div>
-              <div class="world-item">
-                <b>Keirin-dō</b>
-                <span>In keirin, rivals form a line and ride for one another. How you honour that trust when you’re racing to win is Keirin-dō.</span>
-              </div>
-              <div class="world-item">
-                <b>Composure</b>
-                <span>You can feel the fear and still see the whole race.</span>
-              </div>
-              <div class="world-item">
-                <b>Stillness in Motion</b>
-                <span>Your legs burn. You fight for breath. Yet you hear every heartbeat and see exactly what you’re chasing.</span>
-              </div>
-              <div class="world-item">
-                <b>Zanshin</b>
-                <span>If your mind finishes early, your legs will follow. Put your finish a few metres beyond the line.</span>
+              <div class="world-group">
+                <div class="world-item">
+                  <b>Keirin-dō</b>
+                  <span>In keirin, rivals form a line and ride for one another. How you honour that trust when you’re racing to win is Keirin-dō.</span>
+                </div>
+                <div class="world-item">
+                  <b>Composure</b>
+                  <span>You can feel the fear and still see the whole race.</span>
+                </div>
+                <div class="world-item">
+                  <b>Stillness in Motion</b>
+                  <span>Your legs burn. You fight for breath. Yet you hear every heartbeat and see exactly what you’re chasing.</span>
+                </div>
+                <div class="world-item">
+                  <b>Zanshin</b>
+                  <span>If your mind finishes early, your legs will follow. Put your finish a few metres beyond the line.</span>
+                </div>
               </div>
             </div>
           </div>
