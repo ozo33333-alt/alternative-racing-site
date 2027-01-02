@@ -630,7 +630,9 @@
     </style>
     <link rel="stylesheet" href="assets/coming-soon.css?v=shared-watermark">
     <link rel="stylesheet" href="assets/language.css">
-    <script defer src="assets/translations.js?v=pace2"></script>
+    <script defer src="assets/translations.js?v=film1"></script>
+    <link rel="stylesheet" href="assets/films.css">
+    <script defer src="assets/films.js"></script>
     <link rel="stylesheet" href="assets/tool-preview.css?v=pace2">
     <script defer src="assets/tool-preview.js?v=pace2"></script>
     <link rel="stylesheet" href="assets/verse.css">
@@ -938,12 +940,33 @@
       </section>
 
       <section class="section upcoming" id="content" aria-labelledby="content-title" data-nosnippet>
-        <p class="eyebrow">Coming Soon</p>
+        <p class="eyebrow">Short films</p>
         <h2 id="content-title" lang="en" translate="no">CONTENT</h2>
-        <p class="lead">WAnoMono animation, short films and ALTERNATIVE RACING brand films.</p>
+        <!-- Newest film first. Only the first article previews automatically. -->
+        <div class="film-list">
+        <article class="film">
+          <div class="film-meta">
+            <h3 lang="en" translate="no">No Rival. Only Reflection.</h3>
+            <span>01 / SHORT FILM &nbsp; 00:38</span>
+          </div>
+          <button class="film-open" type="button" aria-haspopup="dialog" aria-controls="cinema">
+            <video muted playsinline preload="none" poster="content/no-rival.jpg" data-src="content/no-rival-v5.mp4?v=en-sub-1" data-start="26" data-end="31" aria-hidden="true"></video>
+            <span>Watch film</span>
+          </button>
+          <button type="button" class="film-pause" hidden><span>Pause preview</span><span hidden>Play preview</span></button>
+        </article>
+        </div>
       </section>
 
     </main>
+    <dialog id="cinema" aria-labelledby="film-title">
+      <div class="film-meta">
+        <strong id="film-title" lang="en"></strong>
+        <button type="button">Close film</button>
+      </div>
+      <video controls muted playsinline></video>
+      <p hidden>Video unavailable. Please try again later.</p>
+    </dialog>
 
     <footer class="site-footer">
       <a href="#top" aria-label="ALTERNATIVE RACING Home">ALTERNATIVE RACING</a>
