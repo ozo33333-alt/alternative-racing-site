@@ -4,9 +4,110 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <link rel="canonical" href="https://ozo33333-alt.github.io/alternative-racing-site/#tools">
-    <meta http-equiv="refresh" content="0; url=../#tools">
-    <title>TOOLS | ALTERNATIVE RACING</title>
+    <link rel="canonical" href="https://ozo33333-alt.github.io/alternative-racing-site/tools/">
+    <meta name="referrer" content="no-referrer">
+    <title>ALT-R TRACK LAB | ALTERNATIVE RACING</title>
+    <link rel="stylesheet" href="lab.css">
+    <script defer src="lab.js"></script>
   </head>
-  <body><a href="../#tools">TOOLS</a></body>
+  <body>
+    <header>
+      <div class="bar">
+        <a class="brand" href="../index.html#tools" aria-label="ALTERNATIVE RACING / Tools"><i></i>ALT-R</a>
+        <h1>TRACK LAB</h1>
+        <nav><button id="en">EN</button><button id="ja">JP</button></nav>
+      </div>
+    </header>
+    <main>
+      <div id="workspace">
+        <aside>
+          <div class="row">
+            <h2 data-ja="競技設定">Race setup</h2>
+            <button id="collapse" aria-controls="settings" aria-expanded="true"></button>
+          </div>
+          <div class="fields" id="settings">
+            <label class="full"><span data-ja="種目">Event</span>
+              <select id="event">
+                <option value="1000">1 km TT</option>
+                <option value="200" data-ja="200m フライングTT">Flying 200 m TT</option>
+                <option value="500">500 m TT</option>
+                <option value="400" data-ja="400m スタンディング">Standing 400 m</option>
+              </select>
+            </label>
+            <label class="wide"><span data-ja="スタート">Start type</span>
+              <select id="startType"><option value="standing" data-ja="スタンディング">Standing</option><option value="flying" data-ja="フライング">Flying</option></select>
+            </label>
+            <label class="wide"><span data-ja="バンク周長">Track length</span>
+              <select id="track"><option value="250">250 m</option><option value="333.33">333.33 m</option><option value="400">400 m</option><option value="500">500 m</option><option value="custom" data-ja="任意入力">Custom</option></select>
+            </label>
+            <label class="full" hidden><span data-ja="任意周長 (m)">Custom length (m)</span><input id="custom" inputmode="decimal" value="300"></label>
+            <label class="full" hidden><span data-ja="端数区間の位置">Partial lap</span>
+              <select id="partial"><option value="first" data-ja="最初（決勝線ごと）">First · finish line passes</option><option value="last" data-ja="最後（スタート地点ごと）">Last · start line passes</option></select>
+            </label>
+            <label class="full"><span data-ja="競技場名">Velodrome</span><input id="venue" maxlength="150"></label>
+            <label class="full"><span data-ja="日付">Date</span><input type="date" id="date"></label>
+            <label><span data-ja="前ギア (T)">Chainring (T)</span><input id="front" inputmode="numeric" value="50"></label>
+            <label><span data-ja="後ギア (T)">Sprocket (T)</span><input id="rear" inputmode="numeric" value="15"></label>
+            <label class="full"><span data-ja="タイヤ周長 (m)">Tyre circumference (m)</span><input id="tyre" inputmode="decimal" value="2.100"></label>
+            <label><span data-ja="目標の指定">Target by</span>
+              <select id="mode"><option value="time" data-ja="タイム">Time</option><option value="cadence" data-ja="ケイデンス">Cadence</option></select>
+            </label>
+            <label><span id="unit"></span><input id="goal" inputmode="decimal" value="70"></label>
+          </div>
+        </aside>
+        <section class="desk">
+          <div id="metrics"></div>
+          <div id="timing"></div>
+          <div class="row"><h2 data-ja="区間タイム">Splits</h2><button id="resetPlan" data-ja="均等配分に戻す">Even pace</button></div>
+          <p id="hint"></p>
+          <div id="splits"></div>
+          <p id="error" role="alert"></p>
+          <div id="chart"></div>
+        </section>
+      </div>
+      <section id="records">
+        <div class="row">
+          <h2 data-ja="走行ノート">Session notes</h2>
+          <div class="actions">
+            <button id="newRun" data-ja="新規">New</button>
+            <button id="save" data-ja="端末に保存">Save locally</button>
+            <button id="report" data-ja="A4レポート">A4 report</button>
+          </div>
+        </div>
+        <p id="notice" role="status"></p>
+        <div class="notebook">
+          <div>
+            <h3 data-ja="準備チェックリスト">Race checklist</h3>
+            <div id="items"></div>
+            <button id="add" data-ja="項目を追加">Add item</button>
+            <button id="uncheck" data-ja="チェックを外す">Uncheck all</button>
+          </div>
+          <div id="notes">
+            <label><span data-ja="機材">Equipment</span><textarea id="gear" rows="2"></textarea></label>
+            <label><span data-ja="反省">Reflection</span><textarea id="reflection" rows="2"></textarea></label>
+            <label><span data-ja="次回の改善">Next session</span><textarea id="improvement" rows="2"></textarea></label>
+          </div>
+        </div>
+        <div class="row">
+          <h2 data-ja="端末内の記録">Local records</h2>
+          <div class="actions">
+            <button id="backup" data-ja="JSON保存">Export JSON</button>
+            <button id="restore" data-ja="JSON復元">Import JSON</button>
+            <input type="file" accept=".json,application/json" id="file" hidden>
+          </div>
+        </div>
+        <p data-ja="保存先はこのブラウザのみです。データを消去する前にJSONを保存してください。">Stored only in this browser. Export before clearing browser data.</p>
+        <div id="history"></div>
+        <p id="status" role="status"></p>
+      </section>
+    </main>
+    <section id="paper" hidden>
+      <div class="row">
+        <button id="back" data-ja="戻る">Back</button>
+        <button id="print" data-ja="印刷 / PDF保存">Print / Save PDF</button>
+      </div>
+      <article id="sheet"></article>
+    </section>
+    <script src="records.js" defer></script>
+  </body>
 </html>
