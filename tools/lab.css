@@ -42,6 +42,10 @@ aside{border-right:1px solid var(--line);padding-right:25px}
 .split input{max-width:118px;margin:0}
 .split small,.split b,.split output{display:block}
 .split output{overflow-wrap:anywhere}
+.rpm-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:10px 0;background:#111;text-align:center;overflow-wrap:anywhere}
+.rpm-row>small{grid-column:1/-1;color:var(--gold)}
+.rpm-row b{font-size:inherit}
+@media(max-width:370px){.rpm-row{font-size:.76rem;gap:1px}}
 .split .fieldError{max-width:120px}
 .fieldError,#error,.bad{display:block;color:#ff8a94;font-size:.85rem;overflow-wrap:anywhere}
 [aria-invalid=true]{border-color:#ff8a94}
