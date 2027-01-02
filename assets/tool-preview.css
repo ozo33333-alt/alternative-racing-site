@@ -73,7 +73,11 @@
 .demo-gap { margin-top: 22px; gap: 6px; }
 .demo-gap b { white-space: nowrap; }
 .demo-graph { width: 100%; display: block; }
-.demo-axis { font-size: .72rem; }
+.demo-target { color: #ffdb43; margin-top: 6px; }
+.demo-stats { grid-template-columns: .65fr 1fr 1.35fr; }
+.demo-stats div { display: grid; align-content: end; }
+.demo-stats small { line-height: 1.35; text-wrap: balance; }
+.demo-graph { margin-top: 12px; }
 .tool-copy h3 { font: 900 2.65rem/1.1 Inter, sans-serif; margin: 0; text-wrap: balance; }
 .tool-copy p { margin: 14px 0 0; line-height: 1.8; color: #c0bdb9; }
 .tool-copy .tool-motto { font: 700 1.35rem/1.6 "Noto Serif JP", serif; color: var(--ink); }
