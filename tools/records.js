@@ -69,9 +69,11 @@ function validRecord(r){
     (item.preset===undefined?typeof item.name==="string":Number.isInteger(item.preset)&&!!presets[item.preset]));
 }
 function parseBackup(raw){
-  const data=JSON.parse(raw);
-  if(data?.version!==1||!Array.isArray(data.records)||!data.records.every(validRecord)||
-      new Set(data.records.map(r=>r.id)).size!==data.records.length)throw Error("Invalid backup");
+  const data=JSON.parse(raw.replace(/^\uFEFF/,""));
+  if(!Array.isArray(data?.records))throw Error();
+  if(data.version!==1)throw Error(t("Unsupported backup version.","このバージョンのバックアップには対応していません。"));
+  if(!data.records.every(validRecord)||new Set(data.records.map(r=>r.id)).size!==data.records.length)
+    throw Error(t("Some rides are incomplete or duplicated.","記録に不足または重複があります。元の端末で再度バックアップを作成してください。"));
   return data.records;
 }
 try{
@@ -91,7 +93,9 @@ function persist(rows){
   }
 }
 function ready(){
+  $("notice").textContent="";
   if(running||!model.plan||invalidEdits()||(!finished()&&laps.length)){
+    $("notice").classList.add("warning");
     $("notice").textContent=t("Finish timing and correct any invalid fields.","計測を終了し、入力エラーを修正してください。");
     return false;
   }
@@ -100,12 +104,17 @@ function ready(){
 $("save").onclick=()=>{
   if(!ready())return;
   const r=snapshot();
-  if(!validRecord(r))return;
+  if(!validRecord(r)){
+    $("notice").classList.add("warning");
+    $("notice").textContent=t("Not saved. Check the setup and lap times.","保存できませんでした。競技設定とラップタイムをご確認ください。");
+    return;
+  }
   if(selected&&!confirm(t("Update this saved record?","選択中の記録を上書きしますか？")))return;
   if(persist([r,...historyRows.filter(x=>x.id!==r.id)])){
     selected=r.id;
     renderRecords();
-    $("notice").textContent=t("Saved on this device.","この端末に保存しました。");
+    $("notice").classList.remove("warning");
+    $("notice").textContent=t("Saved in this browser. See Saved rides below.","保存しました。下の「保存した記録」から開けます。");
   }
 };
 function replaceCurrent(r){
@@ -177,7 +186,8 @@ $("pace").onchange=()=>{
 };
 function renderRecords(){
   renderPace();
-  $("save").textContent=selected?t("Update record","上書き保存"):t("Save locally","端末に保存");
+  if(running)$("notice").textContent="";
+  $("save").textContent=selected?t("Update record","上書き保存"):laps.length?t("Save ride","記録を保存"):t("Save plan","計画を保存");
   $("history").replaceChildren();
   for(const record of historyRows){
     const v=record.settings;
@@ -202,11 +212,13 @@ function renderRecords(){
     line.append(buttons);
     $("history").append(line);
   }
-  $("status").textContent=storageOK?(historyRows.length?"":t("No records yet.","保存した記録はありません。")):t("Local storage unavailable.","端末内の保存データを読み込めません。");
+  $("status").classList.toggle("warning",!storageOK);
+  $("status").textContent=storageOK?(historyRows.length?"":t("No saved rides. Select Save ride after finishing.","まだ記録はありません。計測後に「記録を保存」を押してください。")):t("Local storage unavailable.","このブラウザの保存データを読み込めません。");
   for(const button of document.querySelectorAll("#records button"))button.disabled=running;
   $("backup").disabled=running||!historyRows.length;
 }
 $("backup").onclick=()=>{
+  $("transferStatus").textContent="";
   const link=node("a");
   link.href=URL.createObjectURL(new Blob([serialize(historyRows)],{type:"application/json"}));
   link.download="alt-r-track-lab-"+today()+".json";
@@ -218,19 +230,31 @@ $("file").onchange=async e=>{
   const file=e.target.files[0];
   if(!file)return;
   e.target.value="";
-  try{
-    if(file.size>12000000)throw Error();
-    const list=parseBackup(await file.text());
-    if(!list.length||running)throw Error();
-    if(!confirm(t("Import records? Matching IDs will be updated.","記録を読み込みますか？同じIDの記録は更新されます。")))return;
+  const status=$("transferStatus");
+  status.classList.add("warning");
+  status.textContent="";
+  const wrongFile=t("Choose a TRACK LAB backup (alt-r-track-lab-….json), not a PDF.","TRACK LABで作成したバックアップ（alt-r-track-lab-….json）を選んでください。PDFは復元できません。");
+  if(file.size>12000000){status.textContent=t("File exceeds 12 MB.","ファイルが12 MBを超えています。");return}
+  let raw;
+  try{raw=await file.text()}catch{
+    status.textContent=t("Cannot read file. Download it to this device first.","ファイルを開けません。端末にダウンロードしてから選んでください。");
+    return;
+  }
+  let list;
+  try{list=parseBackup(raw)}catch(error){
+    status.textContent=error instanceof SyntaxError?wrongFile:error.message||wrongFile;
+    return;
+  }
+  if(!list.length){status.textContent=t("This backup contains no rides.","このバックアップには記録がありません。");return}
+  if(running){status.textContent=t("Finish timing before restoring.","計測終了後に復元してください。");return}
+  if(confirm(t("Restore "+list.length+" records? Matching records will be updated.",list.length+"件を復元しますか？同じ記録は上書きされます。"))){
     const incoming=new Set(list.map(r=>r.id));
     if(persist([...list,...historyRows.filter(r=>!incoming.has(r.id))])){
       selected="";
       renderRecords();
-      $("status").textContent=t("Records imported: ","読み込んだ記録：")+list.length;
+      status.classList.remove("warning");
+      status.textContent=t("Records restored: ","復元した記録：")+list.length;
     }
-  }catch{
-    $("status").textContent=t("Invalid backup or unsupported version.","バックアップの形式またはバージョンが正しくありません。");
   }
 };
 $("retry").addEventListener("click",()=>{

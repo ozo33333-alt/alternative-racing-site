@@ -7,7 +7,7 @@
     <link rel="canonical" href="https://ozo33333-alt.github.io/alternative-racing-site/tools/">
     <meta name="referrer" content="no-referrer">
     <title>ALT-R TRACK LAB | ALTERNATIVE RACING</title>
-    <link rel="stylesheet" href="lab.css?v=rival1">
+    <link rel="stylesheet" href="lab.css?v=history2">
     <script defer src="lab.js?v=rival1"></script>
   </head>
   <body>
@@ -79,7 +79,7 @@
           <h2 data-ja="走行ノート">Session notes</h2>
           <div class="actions">
             <button id="newRun" data-ja="新規">New</button>
-            <button id="save" data-ja="端末に保存">Save locally</button>
+            <button id="save" data-ja="記録を保存">Save ride</button>
             <button id="report" data-ja="A4レポート">A4 report</button>
           </div>
         </div>
@@ -97,17 +97,20 @@
             <label><span data-ja="次回の改善">Next session</span><textarea id="improvement" rows="2"></textarea></label>
           </div>
         </div>
-        <div class="row">
-          <h2 data-ja="端末内の記録">Local records</h2>
-          <div class="actions">
-            <button id="backup" data-ja="記録を書き出す">Export records</button>
-            <button id="restore" data-ja="記録を読み込む">Import records</button>
-            <input type="file" accept=".json,application/json" id="file" hidden>
-          </div>
-        </div>
-        <p data-ja="記録はこのブラウザだけに保存されます。別の端末に移すときやブラウザのデータを消す前に、記録を書き出してください。">Records are stored only in this browser. Export them before switching devices or clearing browser data.</p>
+        <h2 data-ja="保存した記録">Saved rides</h2>
+        <p data-ja="この端末のブラウザに保存されます。ほかの端末とは自動同期されません。">Saved in this browser only. Rides do not sync across devices.</p>
         <div id="history"></div>
         <p id="status" role="status"></p>
+        <details id="transfer">
+          <summary data-ja="バックアップ・端末の移行">Backup &amp; device transfer</summary>
+          <p data-ja="保存済みの全記録を1つのファイルにまとめます。移行先では、そのファイルを選んで復元してください。">Download all saved rides in one file. Restore that file on your other device.</p>
+          <div class="actions">
+            <button id="backup" data-ja="バックアップを作成">Download backup</button>
+            <button id="restore" data-ja="ファイルから復元">Restore from file</button>
+            <input type="file" accept=".json,application/json" id="file" hidden>
+          </div>
+          <p id="transferStatus" role="status"></p>
+        </details>
       </section>
     </main>
     <section id="paper" hidden>
@@ -117,6 +120,6 @@
       </div>
       <article id="sheet"></article>
     </section>
-    <script src="records.js?v=rival1" defer></script>
+    <script src="records.js?v=history2" defer></script>
   </body>
 </html>
