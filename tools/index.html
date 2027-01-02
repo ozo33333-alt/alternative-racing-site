@@ -7,8 +7,8 @@
     <link rel="canonical" href="https://ozo33333-alt.github.io/alternative-racing-site/tools/">
     <meta name="referrer" content="no-referrer">
     <title>ALT-R TRACK LAB | ALTERNATIVE RACING</title>
-    <link rel="stylesheet" href="lab.css?v=rpm1">
-    <script defer src="lab.js?v=rpm1"></script>
+    <link rel="stylesheet" href="lab.css?v=speed1">
+    <script defer src="lab.js?v=speed1"></script>
   </head>
   <body>
     <header>
@@ -49,10 +49,15 @@
             <label><span data-ja="前ギア (T)">Chainring (T)</span><input id="front" inputmode="numeric" value="50"></label>
             <label><span data-ja="後ギア (T)">Sprocket (T)</span><input id="rear" inputmode="numeric" value="15"></label>
             <label class="full"><span data-ja="タイヤ周長 (m)">Tyre circumference (m)</span><input id="tyre" inputmode="decimal" value="2.100"></label>
-            <label><span data-ja="目標の指定">Target by</span>
-              <select id="mode"><option value="time" data-ja="タイム">Time</option><option value="cadence" data-ja="ケイデンス">Cadence</option></select>
+            <label class="full"><span data-ja="目標の指定">Target by</span>
+              <select id="mode">
+                <option value="time" data-ja="タイム">Time</option>
+                <option value="cadence" data-ja="ケイデンス">Cadence</option>
+                <option value="speed" data-ja="平均速度">Average speed</option>
+                <option value="best" data-ja="最速区間平均">Fastest split average</option>
+              </select>
             </label>
-            <label><span id="unit"></span><input id="goal" inputmode="decimal" value="70"></label>
+            <label class="full"><span id="unit"></span><input id="goal" inputmode="decimal" value="70"></label>
           </div>
         </aside>
         <section class="desk">
@@ -108,6 +113,6 @@
       </div>
       <article id="sheet"></article>
     </section>
-    <script src="records.js?v=rpm1" defer></script>
+    <script src="records.js?v=speed1" defer></script>
   </body>
 </html>

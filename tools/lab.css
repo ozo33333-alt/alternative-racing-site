@@ -36,6 +36,13 @@ aside{border-right:1px solid var(--line);padding-right:25px}
 #metrics{grid-template-columns:repeat(4,1fr);padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:24px}
 .metric strong{display:block;font-size:1.85rem;line-height:1.3;overflow-wrap:anywhere}
 .metric:first-child strong{color:var(--gold)}
+#metrics .metric.full,#reportMetrics .metric.full{grid-column:span 2}
+#timing.speed-mode #result{min-height:48px}
+@media(max-width:640px){
+ #metrics .metric.full{grid-column:span 1}
+ #metrics .metric.full strong{font-size:1.1rem}
+ #timing.speed-mode #result{min-height:88px}
+}
 #hint{margin:8px 0 16px}
 #splits{display:grid}
 .split{display:grid;grid-template-columns:1.25fr repeat(3,1fr);align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}

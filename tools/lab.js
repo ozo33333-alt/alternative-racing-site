@@ -45,7 +45,9 @@ function calculate(v, manual) {
   if (track<10 || track>10000) errors.custom=t("Use 10–10,000 m.","10〜10000mで入力してください。");
   if (Object.keys(errors).length) return {errors};
   const rollout=v.tyre*v.front/v.rear;
-  const seconds=v.mode==="time"?Number(v.goal):60*distance/(rollout*v.goal);
+  const best=v.mode==="best";
+  const bySpeed=best||v.mode==="speed";
+  const seconds=bySpeed?3.6*distance/v.goal:v.mode==="time"?Number(v.goal):60*distance/(rollout*v.goal);
   const cadence=60*distance/(rollout*seconds);
   const speed=3.6*distance/seconds;
   if (seconds<0.01 || seconds>86400) return {errors:{goal:t("Target must give 0.01–86,400 s.","換算タイムを0.01〜86400秒にしてください。")}};
@@ -53,7 +55,9 @@ function calculate(v, manual) {
   const rest=distance-full*track;
   const lengths=Array(full).fill(track);
   if(rest>1e-6) lengths[v.partial==="first"?"unshift":"push"](rest);
-  const base={distance,track,seconds,cadence,speed,rollout,byRpm:v.mode==="cadence",average:seconds*track/distance,lengths,rest};
+  const base={distance,track,seconds,cadence,speed,rollout,byRpm:v.mode==="cadence",bySpeed,best,average:seconds*track/distance,lengths,rest};
+  // A fastest-split target is a threshold, not a whole-race pacing plan.
+  if(best)manual=[];
   let left=seconds, unassigned=0;
   for(const [i,d] of lengths.entries()) {
     if(!manual[i]) unassigned+=d;
@@ -83,6 +87,8 @@ function showFieldError(el,message) {
   if(error) error.textContent=message||"";
 }
 function metrics(m) {
+  if(m.best)return [[t("Target","目標"),fixed(m.speed)+" km/h"],[t("Equivalent","換算回転数"),fixed(m.cadence)+" rpm"]]
+    .map(([label,value])=>'<div class="metric full"><small>'+label+'</small><strong>'+value+'</strong></div>').join("");
   return [[t("Target · s","目標 · 秒"),m.seconds],[t("Avg · km/h","平均 · km/h"),m.speed],
     [t("Avg · rpm","平均 · rpm"),m.cadence],[t("Full lap · s","1周換算 · 秒"),m.average]]
     .map(([label,n])=>'<div class="metric"><small>'+label+'</small><strong>'+(n?fixed(n):"—")+'</strong></div>').join("");
@@ -91,10 +97,10 @@ function splitRows() {
   return (model.lengths||[]).map((d,i)=>`
     <div class="split">
       <div><small>${t("Split","区間")} ${i+1}</small><b>${+d.toFixed(3)} m</b></div>
-      <label><small>${t("Plan · s","目標秒")}</small><input inputmode="decimal" data-plan="${i}"></label>
+      <label><small>${model.best?t("At target · s","換算秒"):t("Plan · s","目標秒")}</small><input inputmode="decimal" data-plan="${i}"></label>
       <div class="actual"><small>${t("Split · s","実測秒")}</small><output>—</output></div>
       <div class="total"><small>${t("Total · s","累積秒")}</small><output>—</output></div>
-      ${model.byRpm?'<div class="rpm-row"></div>':""}
+      ${model.byRpm||model.bySpeed?'<div class="rpm-row"></div>':""}
     </div>`).join("");
 }
 function draw(rebuild=true) {
@@ -108,17 +114,19 @@ function draw(rebuild=true) {
   });
   $("custom").parentElement.hidden=v.track!=="custom";
   $("partial").parentElement.hidden=!(model.rest>1e-6 && model.lengths.length>1);
-  $("unit").textContent=v.mode==="time"?t("Time · s","タイム · 秒"):"rpm";
+  $("unit").textContent=v.mode==="time"?t("Time · s","タイム · 秒"):v.mode==="cadence"?"rpm":"km/h";
   $("metrics").innerHTML=metrics(model);
   $("hint").textContent=(v.startType==="standing"?t("Even pace excludes starting acceleration. ","等速換算には発進時の加速を含みません。"):"")+
     t("Set individual splits in seconds. Blank splits share the remaining time by distance.","区間目標は秒で入力。空欄には残り時間を距離に応じて配分します。");
+  if(model.best)$("hint").textContent=t("Each split is compared with the same speed. No instantaneous peak or finish prediction.","各区間の平均速度を同じ目標と比較します。瞬間最高速・ゴール予想タイムではありません。");
+  $("resetPlan").hidden=!!model.best;
   $("error").textContent=model.problem||"";
   $("resetPlan").disabled=running;
   if(rebuild) $("splits").innerHTML=splitRows();
   document.querySelectorAll("[data-plan]").forEach((el,i)=>{
-    if(rebuild) el.value=overrides[i]||"";
+    if(rebuild) el.value=model.best?fixed(model.plan[i].target):overrides[i]||"";
     el.placeholder=model.plan?fixed(model.plan[i].target):"—";
-    el.disabled=running;
+    el.disabled=running||model.best;
     el.setAttribute("aria-label",t("Target split ","目標区間 ")+(i+1));
     el.setAttribute("aria-invalid",String(!!model.problem && !!el.value));
   });
@@ -133,7 +141,10 @@ $("resetPlan").onclick=()=>{overrides=[];draw()};
 fields.forEach(el=>el.addEventListener("input",()=>{
   if(el.id==="event") $("startType").value=el.value==="200"?"flying":"standing";
   if(["event","track","custom","partial"].includes(el.id)) overrides=[];
-  if(el.id==="mode" && model.seconds) $("goal").value=String(+model[el.value==="time"?"seconds":"cadence"].toFixed(6));
+  if(el.id==="mode" && model.seconds) {
+    const key={time:"seconds",cadence:"cadence",speed:"speed",best:"speed"}[el.value];
+    $("goal").value=String(+model[key].toFixed(6));
+  }
   draw();
 }));
 function translate(){
@@ -264,12 +275,22 @@ function differences(){
     // Use distance and elapsed time, not a sum or simple mean of split rates.
     const rpm=60*d/(model.rollout*lap);
     const avgRpm=60*at/(model.rollout*total);
+    const speed=3.6*d/lap, avgSpeed=3.6*at/total;
     return {lap,total,at,d,target,goal,delta:lap-target,gap:total-goal,
+      speed,avgSpeed,speedDelta:speed-model.speed,speedGap:avgSpeed-model.speed,
       rpm,avgRpm,rpmDelta:rpm-targetRpm,rpmGap:avgRpm-avgTargetRpm};
   });
 }
 function diffText(n){
   return '<small class="'+(n>0.000001?"bad":n< -0.000001?"good":"")+'">'+signed(n)+'</small>';
+}
+function speedSummary(data){
+  const top=data.reduce((a,b)=>a.speed>=b.speed?a:b);
+  const avg=data.at(-1);
+  const delta=model.best?top.speedDelta:avg.speedGap;
+  const range=(+((top.at-top.d).toFixed(3)))+"–"+(+top.at.toFixed(3))+" m";
+  return t("Avg ","平均 ")+fixed(avg.avgSpeed)+" km/h · "+t("Fastest split ","最速区間平均 ")+fixed(top.speed)+" km/h ("+range+")"+
+    " · "+(model.best?t("Best Δ ","最速区間差 "):t("Avg Δ ","平均速度差 "))+signed(delta)+" km/h";
 }
 function results(){
   const ok=model.plan&&!invalidEdits();
@@ -277,6 +298,7 @@ function results(){
   const end=data.at(-1);
   $("result").innerHTML=end?(finished()?t("Final","最終"):t("Elapsed","経過"))+" · "+fixed(end.total)+" s　"+t("Total Δ","累積差")+" "+signed(end.gap)+" s":"";
   if(end && model.byRpm) $("result").textContent=t("Avg ","平均 ")+fixed(end.avgRpm)+" rpm　"+t("Δ ","目標差 ")+signed(end.rpmGap)+" rpm";
+  if(end && model.bySpeed)$("result").textContent=speedSummary(data);
   $("clock").textContent=invalidEdits()?"—":clock(elapsed());
   document.querySelectorAll(".split").forEach((row,i)=>{
     const r=data[i];
@@ -289,13 +311,15 @@ function results(){
       input.setAttribute("aria-label",t("Measured split ","実測区間 ")+(i+1));
     }
     const out=actual.querySelector("output");
-    out.innerHTML=r?(finished()?"":fixed(r.lap))+(model.byRpm?"":diffText(r.delta)):"—";
-    total.querySelector("output").innerHTML=r?fixed(r.total)+(model.byRpm?"":diffText(r.gap)):"—";
-    if(model.byRpm){
+    const rate=model.byRpm||model.bySpeed;
+    out.innerHTML=r?(finished()?"":fixed(r.lap))+(rate?"":diffText(r.delta)):"—";
+    total.querySelector("output").innerHTML=r?fixed(r.total)+(rate?"":diffText(r.gap)):"—";
+    if(rate){
       const plan=model.plan?.[i];
       const labels=t(["Plan","Split","Split Δ","Avg","Avg Δ"],["区間目標","区間平均","区間差","累積平均","累積差"]);
-      const rates=[plan?.targetRpm,r?.rpm,r?.rpmDelta,r?.avgRpm,r?.rpmGap];
-      row.querySelector(".rpm-row").innerHTML='<small>'+t("Calculated · rpm","算出値 · rpm")+'</small>'+rates.map((n,j)=>{
+      if(model.bySpeed)labels[0]=t("Target","目標");
+      const rates=model.bySpeed?[model.speed,r?.speed,r?.speedDelta,r?.avgSpeed,r?.speedGap]:[plan?.targetRpm,r?.rpm,r?.rpmDelta,r?.avgRpm,r?.rpmGap];
+      row.querySelector(".rpm-row").innerHTML='<small>'+t("Calculated · ","算出値 · ")+(model.bySpeed?"km/h":"rpm")+'</small>'+rates.map((n,j)=>{
         const delta=j===2||j===4;
         return '<div><small>'+labels[j]+'</small><b class="'+(delta&&Math.abs(n)>=.005?(n>0?"good":"bad"):"")+'">'+
           (n===undefined?"—":delta?signed(n):fixed(n))+'</b></div>';
@@ -319,6 +343,7 @@ $("splits").addEventListener("input",e=>{
   results();
 });
 function timing(){
+  $("timing").classList.toggle("speed-mode",!!model.bySpeed);
   const next=model.plan?.[laps.length];
   $("state").textContent=running?t("Timing","計測中"):finished()?t("Finished","計測終了"):t("Ready","計測待機");
   $("mark").disabled=!next || (!running && laps.length>0);
@@ -334,11 +359,13 @@ function plot(data){
   const chart=$("chart");
   if(!model.plan){chart.replaceChildren();return}
   const width=chart.clientWidth<540?330:680;
-  const rpm=model.byRpm;
-  const unit=rpm?"rpm":"s";
-  const heading=rpm?t("Cumulative avg cadence gap · rpm","累積平均ケイデンス差 · rpm"):t("Cumulative gap","累積タイム差");
-  const legend=rpm?t("+ Above target / − Below target","＋ 目標超過 ／ − 目標未満"):t("+ Behind / − Ahead","＋ 遅れ ／ − 先行");
-  const points=data.map(r=>[r.at,rpm?r.rpmGap:r.gap]);
+  const rate=model.byRpm||model.bySpeed;
+  const unit=model.bySpeed?"km/h":model.byRpm?"rpm":"s";
+  const heading=model.best?t("Split speed gap · km/h","区間速度差 · km/h"):
+    model.bySpeed?t("Cumulative avg speed gap · km/h","累積平均速度差 · km/h"):
+    model.byRpm?t("Cumulative avg cadence gap · rpm","累積平均ケイデンス差 · rpm"):t("Cumulative gap","累積タイム差");
+  const legend=rate?t("+ Above target / − Below target","＋ 目標超過 ／ − 目標未満"):t("+ Behind / − Ahead","＋ 遅れ ／ − 先行");
+  const points=data.map(r=>[r.at,model.best?r.speedDelta:model.bySpeed?r.speedGap:model.byRpm?r.rpmGap:r.gap]);
   const high=Math.max(1,...points.map(([,g])=>Math.ceil(Math.abs(g)*10)/10));
   const left=Math.max(48,8*signed(high).length+6);
   const x=d=>left+(width-left-31)*d/model.distance;
@@ -356,10 +383,10 @@ function plot(data){
     svg+='<text text-anchor="middle" x="'+x(d)+'" y="221">'+(+d.toFixed(2))+'m</text>';
   }
   if(data.length){
-    const line=rpm?points:[[0,0],...points];
+    const line=rate?points:[[0,0],...points];
     svg+='<polyline stroke="currentColor" stroke-width="2" fill="none" points="'+line.map(([d,g])=>x(d)+","+y(g)).join(" ")+'"/>';
     for(const [d,g] of points){
-      const color=Math.abs(g)<.005?"#ffdb43":(rpm?g<0:g>0)?"#ff6678":"#7edcbf";
+      const color=Math.abs(g)<.005?"#ffdb43":(rate?g<0:g>0)?"#ff6678":"#7edcbf";
       svg+='<circle cx="'+x(d)+'" cy="'+y(g)+'" r="4" fill="'+color+'"><title>'+fixed(d)+' m: '+signed(g)+' '+unit+'</title></circle>';
     }
   }
