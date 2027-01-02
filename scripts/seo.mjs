@@ -29,7 +29,9 @@ for (const dir of ['', 'journal/', 'about/', 'contact/', 'privacy/', 'tools/', '
     const canonical = source.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     if (!canonical) throw Error('Missing canonical in ' + file);
     const redirect = source.includes('http-equiv="refresh"');
-    const path = redirect ? source.match(/content="0; url=([^"]+)"/)[1] : file.replace(/(^|\/)index\.html$/, '$1');
+    const path = redirect
+      ? new URL(source.match(/content="0; url=([^"]+)"/)[1], new URL(file, base)).href.slice(base.length)
+      : file.replace(/(^|\/)index\.html$/, '$1');
     const root = canonical.slice(0, canonical.length - path.length);
     if (!canonical.endsWith(path) || !root.endsWith('/')) throw Error('Check canonical in ' + file);
     const updated = source.replaceAll(root, base);

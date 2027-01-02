@@ -1,15 +1,22 @@
+.section[id] { scroll-margin-top: 64px; }
+
 .upcoming {
-  display: flex;
-  flex-direction: column;
-  min-height: 100svh;
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100svh - 64px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
 }
 
-.upcoming .site-header { position: static; }
-.upcoming main {
-  flex: 1;
-  display: grid;
-  align-content: center;
-  padding-block: 72px;
+.upcoming::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("../logo.png") right center / contain no-repeat;
+  opacity: 0.1;
+  pointer-events: none;
 }
 
 .upcoming .eyebrow::before {
@@ -22,24 +29,27 @@
   background: var(--red);
 }
 
-.upcoming h1 {
+.upcoming h2 {
   font: 900 8rem/1 Inter, sans-serif;
   margin: 0;
   text-transform: uppercase;
 }
 
-.upcoming .page-lead {
+.upcoming .lead {
+  font: 700 1.5rem/1.8 "Noto Serif JP", serif;
   margin-top: 32px;
   max-width: 32em;
   text-wrap: balance;
 }
 
 @media (max-width: 980px) {
-  .upcoming h1 { font-size: 5rem; }
+  .section[id] { scroll-margin-top: 100px; }
+  .upcoming h2 { font-size: 5rem; }
 }
 @media (max-width: 600px) {
-  .upcoming h1 { font-size: 3.5rem; }
+  .upcoming h2 { font-size: 3.5rem; }
+  .upcoming .lead { font-size: 1.125rem; }
 }
 @media (max-width: 360px) {
-  .upcoming h1 { font-size: 3rem; }
+  .upcoming h2 { font-size: 3rem; }
 }
