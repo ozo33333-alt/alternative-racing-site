@@ -187,7 +187,7 @@ $("pace").onchange=()=>{
 function renderRecords(){
   renderPace();
   if(running)$("notice").textContent="";
-  $("save").textContent=selected?t("Update record","上書き保存"):laps.length?t("Save ride","記録を保存"):t("Save plan","計画を保存");
+  $("save").textContent=selected?t("Update record","上書き保存"):t("Save ride","記録を保存");
   $("history").replaceChildren();
   for(const record of historyRows){
     const v=record.settings;
