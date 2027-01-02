@@ -198,7 +198,7 @@ function showReport(){
   sheet.append(node("p",[
     option("event"),option("startType"),(v.track==="custom"?v.custom:v.track)+" m",
     v.front+" × "+v.rear+" T",v.tyre+" m",t("Manual timing","手動計測"),
-    v.goal+(v.mode==="time"?" s":" rpm")
+    option("mode")+" · "+v.goal+(model.bySpeed?" km/h":model.byRpm?" rpm":" s")
   ].join("  /  ")));
   const summary=$("metrics").cloneNode(true);
   summary.id="reportMetrics";
@@ -207,20 +207,23 @@ function showReport(){
   sheet.append(node("h3",$("result").textContent||t("Plan only","計画のみ")));
   const table=node("table");
   const head=table.createTHead().insertRow();
-  for(const text of t(["#","Split m","Total m","Plan s","Split s","Δ s","Total s","Total Δ s"],
-    ["#","区間m","累積m","目標秒","実測秒","差秒","累積秒","累積差秒"]))head.append(node("th",text));
+  const columns=model.best?t(["#","Split m","Total m","At target s","Split s","Total s"],["#","区間m","累積m","換算秒","実測秒","累積秒"]):
+    t(["#","Split m","Total m","Plan s","Split s","Δ s","Total s","Total Δ s"],
+    ["#","区間m","累積m","目標秒","実測秒","差秒","累積秒","累積差秒"]);
+  for(const text of columns)head.append(node("th",text));
   const body=table.createTBody();
   const data=differences();
   model.plan.forEach(({d,at,target},i)=>{
     const row=body.insertRow(), r=data[i];
     const cells=r?[fixed(r.lap),signed(r.delta),fixed(r.total),signed(r.gap)]:["—","—","—","—"];
-    for(const value of [i+1,+d.toFixed(3),+at.toFixed(3),fixed(target),...cells])row.insertCell().textContent=value;
+    const times=model.best?[cells[0],cells[2]]:cells;
+    for(const value of [i+1,+d.toFixed(3),+at.toFixed(3),fixed(target),...times])row.insertCell().textContent=value;
   });
   const graph=$("chart").cloneNode(true);
   graph.id="reportChart";
   sheet.append(table);
-  if(model.byRpm){
-    sheet.append(node("h3",t("Calculated cadence · rpm","算出ケイデンス · rpm")));
+  if(model.byRpm||model.bySpeed){
+    sheet.append(node("h3",model.bySpeed?t("Calculated speed · km/h","算出速度 · km/h"):t("Calculated cadence · rpm","算出ケイデンス · rpm")));
     const rates=node("table");
     const labels=rates.createTHead().insertRow();
     for(const label of t(["#","Plan","Split","Split Δ","Avg plan","Avg","Avg Δ"],
@@ -228,8 +231,10 @@ function showReport(){
     const rows=rates.createTBody();
     model.plan.forEach((plan,i)=>{
       const row=rows.insertRow(),r=data[i];
-      for(const value of [i+1,fixed(plan.targetRpm),r?fixed(r.rpm):"—",r?signed(r.rpmDelta):"—",
-        fixed(plan.avgTargetRpm),r?fixed(r.avgRpm):"—",r?signed(r.rpmGap):"—"])row.insertCell().textContent=value;
+      const rates=model.bySpeed?[model.speed,r?.speed,r?.speedDelta,model.speed,r?.avgSpeed,r?.speedGap]:
+        [plan.targetRpm,r?.rpm,r?.rpmDelta,plan.avgTargetRpm,r?.avgRpm,r?.rpmGap];
+      row.insertCell().textContent=i+1;
+      rates.forEach((n,j)=>row.insertCell().textContent=n===undefined?"—":j===2||j===5?signed(n):fixed(n));
     });
     sheet.append(rates);
   }
