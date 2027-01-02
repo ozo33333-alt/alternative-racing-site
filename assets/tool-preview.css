@@ -1,0 +1,130 @@
+#tools { padding-block: clamp(40px, 5vw, 76px); }
+.tool-catalog { display: grid; gap: 48px; margin-top: 24px; }
+.tool-feature { position: relative; min-width: 0; }
+.tool-index, .demo-top, .demo-gap, .demo-axis, .tool-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tool-index { margin-bottom: 12px; }
+.tool-index .eyebrow { margin: 0; }
+#demo-toggle {
+  border: 0;
+  color: #c7c5c1;
+  background: transparent;
+  font: 600 .82rem Inter, sans-serif;
+  cursor: pointer;
+  padding: 12px 0 12px 12px;
+}
+#demo-toggle:hover { color: white; }
+.tool-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  border: 1px solid var(--line-strong);
+  text-decoration: none;
+  background: rgba(9,9,9,.45);
+  transition: border-color .2s;
+}
+.tool-link:hover, .tool-link:focus-visible { border-color: var(--red); }
+.tool-link:focus-visible, #demo-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.lab-preview, .tool-copy {
+  padding: clamp(24px, 3.4vw, 58px);
+  min-width: 0;
+  align-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lab-preview {
+  background: #101010;
+  border-right: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.demo-top, .demo-gap, .demo-axis, .demo-event, .demo-stats small, .tool-meta {
+  color: #b9b7b4;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.demo-top b { color: var(--ink); }
+.demo-top b::before {
+  display: inline-block;
+  width: 7px;
+  height: 12px;
+  margin-right: 8px;
+  content: "";
+  background: var(--red);
+  transform: skew(-16deg);
+}
+.demo-top span, .demo-gap b { color: #ffdb43; }
+.demo-event { margin-top: 24px; text-align: center; }
+.demo-clock {
+  font: 700 4.75rem/1.2 Consolas, monospace;
+  text-align: center;
+  margin: 6px 0 20px;
+}
+.demo-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  text-align: center;
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+}
+.demo-stats div + div { border-left: 1px solid var(--line); }
+.demo-stats b { display: block; font-size: 1.45rem; }
+.demo-gap { margin-top: 22px; gap: 6px; }
+.demo-gap b { white-space: nowrap; }
+.demo-graph { width: 100%; display: block; }
+.demo-axis { font-size: .72rem; }
+.tool-copy h3 { font: 900 2.65rem/1.1 Inter, sans-serif; margin: 0; text-wrap: balance; }
+.tool-copy p { margin: 14px 0 0; line-height: 1.8; color: #c0bdb9; }
+.tool-copy .tool-motto { font: 700 1.35rem/1.6 "Noto Serif JP", serif; color: var(--ink); }
+.tool-copy ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 12px;
+  margin: 26px 0 32px;
+  padding: 0;
+  list-style: none;
+  font-size: .9rem;
+  font-weight: 600;
+}
+.tool-copy li { border-left: 2px solid var(--red); padding-left: 10px; }
+.tool-open {
+  background: var(--red);
+  color: white;
+  margin-top: 12px;
+  padding: 18px 22px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.tool-open::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  clip-path: polygon(15% 0,100% 0,100% 85%,84% 85%,84% 28%,12% 100%,0 88%,72% 16%,15% 16%);
+}
+@media (max-width: 1100px) {
+  .demo-clock { font-size: 3.6rem; }
+  .tool-copy h3 { font-size: 2rem; }
+}
+@media (max-width: 850px) {
+  .tool-link { grid-template-columns: minmax(0,1fr); }
+  .lab-preview { border: none; border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 480px) {
+  .lab-preview, .tool-copy { padding: 20px 16px; }
+  .tool-copy ul { font-size: .8rem; gap: 12px 6px; }
+  .tool-copy h3 { font-size: 1.65rem; }
+  .tool-copy .tool-motto { font-size: 1.06rem; }
+  .demo-stats b { font-size: 1.07rem; }
+  .demo-clock { font-size: 2.85rem; }
+  .tool-index .eyebrow { letter-spacing: 0; }
+  .tool-index .eyebrow::before { width: 18px; margin-right: 7px; }
+  .demo-top, .tool-meta { font-size: .72rem; }
+}
+@media (max-width: 360px) {
+  .demo-gap b { display: block; }
+  .demo-clock { font-size: 2.4rem; }
+  .tool-copy ul { grid-template-columns: 1fr; }
+  #demo-toggle { font-size: .72rem; }
+}

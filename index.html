@@ -630,7 +630,9 @@
     </style>
     <link rel="stylesheet" href="assets/coming-soon.css?v=shared-watermark">
     <link rel="stylesheet" href="assets/language.css">
-    <script defer src="assets/translations.js?v=voice-3"></script>
+    <script defer src="assets/translations.js?v=track-preview"></script>
+    <link rel="stylesheet" href="assets/tool-preview.css">
+    <script defer src="assets/tool-preview.js"></script>
     <link rel="stylesheet" href="assets/verse.css">
     <script defer src="assets/language.js"></script>
   </head>
@@ -884,10 +886,54 @@
       </section>
 
       <section class="section upcoming" id="tools" aria-labelledby="tools-title" data-nosnippet>
-        <p class="eyebrow" lang="en">Prototype</p>
         <h2 id="tools-title" lang="en" translate="no">TOOLS</h2>
-        <p class="lead">Gear ratios, cadence and race times. Training logs and race-day checklists.</p>
-        <div class="hero-actions"><a class="button" href="tools/" translate="no">ALT-R TRACK LAB</a></div>
+        <div class="tool-catalog">
+          <article class="tool-feature" aria-labelledby="track-name">
+            <div class="tool-index">
+              <span class="eyebrow" lang="en">01 / Performance</span>
+              <button type="button" id="demo-toggle" hidden>
+                <span>Pause demo</span><span hidden>Play demo</span>
+              </button>
+            </div>
+            <a class="tool-link" href="tools/" aria-labelledby="track-open">
+              <div class="lab-preview" aria-hidden="true">
+                <div class="demo-top"><b lang="en">ALT-R &nbsp; TRACK LAB</b><span>Demo · 6×</span></div>
+                <div class="demo-event">1 km TT &nbsp; / &nbsp; 250 m &nbsp; / &nbsp; 50 × 15</div>
+                <div class="demo-clock" id="demo-clock">1:09.60</div>
+                <div class="demo-stats">
+                  <div><small>Lap</small><b id="demo-lap">4 / 4</b></div>
+                  <div><small>km/h</small><b id="demo-speed">51.72</b></div>
+                  <div><small>rpm</small><b id="demo-rpm">123.15</b></div>
+                </div>
+                <div class="demo-gap">
+                  <span><span>Last lap</span> <b id="demo-last">17.30 s</b></span>
+                  <span><span>Cumulative gap</span> <b id="demo-delta">−0.40 s</b></span>
+                </div>
+                <svg class="demo-graph" viewBox="0 0 400 112" fill="none">
+                  <path stroke="#393939" stroke-dasharray="3 4" d="M8 12H392M8 98H392M104 4V104M200 4V104M296 4V104M392 4V104"/>
+                  <path stroke="#ffdb43" stroke-width="1.5" d="M8 78H392"/>
+                  <polyline id="demo-line" stroke="#faf8f5" stroke-width="2.6" points="8,78 104,20.4 200,52.8 296,81.6 392,85.2"/>
+                  <g id="demo-dots" fill="#ff3653" stroke="#101010" stroke-width="2">
+                    <circle cx="104" cy="20.4" r="5"/><circle cx="200" cy="52.8" r="5"/>
+                    <circle cx="296" cy="81.6" r="5"/><circle cx="392" cy="85.2" r="5"/>
+                  </g>
+                </svg>
+                <div class="demo-axis"><span>0</span><span>250</span><span>500</span><span>750</span><span>1000 m</span></div>
+              </div>
+              <div class="tool-copy">
+                <h3 id="track-name" lang="en">ALT-R TRACK LAB</h3>
+                <p class="tool-motto">Every Second. Every Revolution.</p>
+                <p>Set a target. Time each lap. See where you gained or lost time on the track.</p>
+                <ul>
+                  <li>Live timing</li><li>Speed &amp; cadence</li>
+                  <li>Split analysis</li><li>Session log &amp; PDF</li>
+                </ul>
+                <span class="tool-meta">Free / No login / EN &amp; JP</span>
+                <span class="tool-open" id="track-open">Open Track Lab</span>
+              </div>
+            </a>
+          </article>
+        </div>
       </section>
 
       <section class="section upcoming" id="content" aria-labelledby="content-title" data-nosnippet>
