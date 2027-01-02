@@ -117,9 +117,6 @@ aside{border-right:1px solid var(--line);padding-right:25px}
 #items input{margin:0}
 #items input[type=checkbox]{width:20px;flex:none;accent-color:var(--red)}
 #records p{margin-top:12px}
-#transfer{border-top:1px solid var(--line);margin-top:24px;padding-top:16px}
-#transfer h3{margin:0 0 8px}
-#transfer .actions{margin-top:16px}
 #notice,#transferStatus{color:#7edcbf}
 #records .warning{color:var(--gold)}
 .saved{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
