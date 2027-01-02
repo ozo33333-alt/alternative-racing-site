@@ -45,7 +45,7 @@ $("uncheck").onclick=()=>{
 
 function snapshot(){
   return {id:selected||Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-"),settings:values(),manual:Array.from(model.plan||[],(_,i)=>overrides[i]||""),
-    laps:[...laps],notes:Object.fromEntries(noteKeys.map(k=>[k,$(k).value])),checklist:structuredClone(checklist)};
+    pace,rival,laps:[...laps],notes:Object.fromEntries(noteKeys.map(k=>[k,$(k).value])),checklist:structuredClone(checklist)};
 }
 function validRecord(r){
   if(!r || typeof r.id!=="string" || !/^[a-zA-Z0-9-]{1,80}$/.test(r.id))return false;
@@ -57,6 +57,10 @@ function validRecord(r){
   if(v.event!=="500" && v.startType!==(v.event==="200"?"flying":"standing"))return false;
   if(!Array.isArray(r.manual)||!r.manual.every(x=>typeof x==="string"))return false;
   const m=calculate(v,r.manual);
+  if(r.pace!==undefined&&!["manual","even","example","record"].includes(r.pace))return false;
+  if(r.pace==="example"&&(v.event!=="1000"||m.track!==250||v.mode!=="time"))return false;
+  if(r.pace==="record"&&(typeof r.rival!=="string"||!r.rival||r.rival.length>180||
+    v.mode!=="time"||!r.manual.every(Boolean)))return false;
   if(!m.plan || r.manual.length!==m.plan.length || !Array.isArray(r.laps) ||
     (r.laps.length && r.laps.length!==m.plan.length) ||
     !r.laps.every(x=>Number.isFinite(x)&&x>0&&x<=999999))return false;
@@ -110,13 +114,15 @@ function replaceCurrent(r){
   if(r){
     for(const el of fields)el.value=r.settings[el.id];
     overrides=[...r.manual];
+    pace=r.pace??(overrides.some(Boolean)?"manual":"even");
+    rival=pace==="record"?r.rival:"";
     laps=[...r.laps];
     checklist=structuredClone(r.checklist);
   }else{
     $("date").value=today();
     laps=[];
     checklist=checklist.filter(x=>itemName(x).trim()).map(item=>({...item,done:false}));
-    if(!model.plan)overrides=[];
+    if(!model.plan)resetPace();
   }
   for(const key of noteKeys)$(key).value=r?.notes[key]||"";
   edits=[]; stamps=[]; origin=null;
@@ -125,7 +131,52 @@ function replaceCurrent(r){
   window.scrollTo(0,0);
 }
 $("newRun").onclick=()=>replaceCurrent(null);
+function renderPace(){
+  const v=values(), menu=$("pace");
+  $("pacing").hidden=v.mode!=="time";
+  if(v.mode!=="time")return;
+  menu.disabled=running;
+  menu.replaceChildren(new Option(t("Even pace","均等配分"),"even"));
+  const course=courseOf(v);
+  if(v.event==="1000"&&course?.track===250)
+    menu.add(new Option(t("Standing start · sample","スタンディング配分例"),"example"));
+  menu.add(new Option(t("Custom splits","手動配分"),"manual"));
+  if(rival)menu.add(new Option(referenceLabel(),"record"));
+  const rides=historyRows.filter(r=>{
+    const s=r.settings;
+    if(!r.laps.length||s.event!==v.event||s.startType!==v.startType||
+      r.laps.length!==course?.lengths.length||sum(r.laps)>86400||sum(r.laps)<.01)return false;
+    const past=courseOf(s);
+    return past.track===course.track&&past.lengths.every((d,i)=>d===course.lengths[i])&&r.laps.every(x=>+x.toFixed(6)>0);
+  }).sort((a,b)=>sum(a.laps)-sum(b.laps));
+  for(const [i,r] of rides.entries()){
+    const label=[i?"":t("Personal best","自己ベスト"),fixed(sum(r.laps))+" s",r.settings.date,r.settings.venue].filter(Boolean);
+    menu.add(new Option(label.join(" · "),"ride:"+r.id));
+  }
+  menu.value=pace;
+  $("paceHint").textContent=rival?t("Yellow = saved ride. Below the line means ahead.","黄色は過去の自分。線より下なら先行です。"):
+    rides.length?t("Race your best or select another saved ride.","自己ベストまたは過去の記録を選べます。"):
+    t("Save a finish on this course to race it next time.","同じ条件で完走記録を保存すると、次回から比較できます。");
+  if(rival)$("hint").textContent=t("Target splits are locked. Choose Custom to edit a copy.","区間目標は固定です。「手動配分」でコピーを編集できます。");
+}
+$("pace").onchange=()=>{
+  const choice=$("pace").value;
+  if(choice.startsWith("ride:")){
+    const r=historyRows.find(row=>row.id===choice.slice(5));
+    pace="record";
+    rival=[r.settings.date,r.settings.venue].filter(Boolean).join(" · ");
+    overrides=r.laps.map(x=>String(+x.toFixed(6)));
+    $("goal").value=String(+sum(r.laps).toFixed(6));
+  }else if(choice!=="record"){
+    if(choice==="even")resetPace();
+    rival="";
+    pace=choice;
+  }
+  draw();
+  $("mark").focus({preventScroll:true});
+};
 function renderRecords(){
+  renderPace();
   $("save").textContent=selected?t("Update record","上書き保存"):t("Save locally","端末に保存");
   $("history").replaceChildren();
   for(const record of historyRows){

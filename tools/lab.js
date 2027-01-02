@@ -14,6 +14,17 @@ const today = () => {
 $("date").value = today();
 const values = () => Object.fromEntries(fields.map(el => [el.id,el.value]));
 let overrides = [], laps = [], running = false, model;
+let pace = "example", rival = "";
+function resetPace(){
+  pace="even";
+  overrides=[];
+  rival="";
+}
+function referenceLabel(){
+  if(rival)return t("Saved ride","過去の自分")+" · "+rival;
+  if(pace==="example")return t("Standing start sample","スタンディング配分例");
+  return pace==="manual"?t("Custom splits","手動配分"):t("Even pace","均等配分");
+}
 const sections = [];
 function collapseLabel(){
   $("collapse").textContent=$("settings").hidden?t("Show setup","設定を開く"):t("Hide setup","設定を畳む");
@@ -31,6 +42,16 @@ function positive(value, digits=6) {
 }
 
 // The nominal 333.33 m track has exactly three laps per kilometre.
+function courseOf(v){
+  const distance=Number(v.event);
+  const track=v.track==="333.33"?1000/3:Number(v.track==="custom"?v.custom:v.track);
+  if(!Number.isFinite(track)||track<10||track>10000)return null;
+  const full=Math.floor(distance/track+1e-9);
+  const rest=distance-full*track;
+  const lengths=Array(full).fill(track);
+  if(rest>1e-6) lengths[v.partial==="first"?"unshift":"push"](rest);
+  return {distance,track,lengths,rest};
+}
 function calculate(v, manual) {
   const errors = {};
   for (const [key,digits] of [["front",0],["rear",0],["tyre",3],["goal",6],["custom",3]]) {
@@ -40,10 +61,10 @@ function calculate(v, manual) {
   }
   if (!v.date || !/^\d{4}-\d{2}-\d{2}$/.test(v.date) || !Number.isFinite(Date.parse(v.date)) ||
       new Date(v.date).toISOString().slice(0,10)!==v.date) errors.date=t("Check the date.","日付をご確認ください。");
-  const distance=Number(v.event);
-  const track=v.track==="333.33"?1000/3:Number(v.track==="custom"?v.custom:v.track);
-  if (track<10 || track>10000) errors.custom=t("Use 10–10,000 m.","10〜10000mで入力してください。");
+  const course=courseOf(v);
+  if(!course) errors.custom=t("Use 10–10,000 m.","10〜10000mで入力してください。");
   if (Object.keys(errors).length) return {errors};
+  const {distance,track,lengths,rest}=course;
   const rollout=v.tyre*v.front/v.rear;
   const best=v.mode==="best";
   const bySpeed=best||v.mode==="speed";
@@ -51,10 +72,6 @@ function calculate(v, manual) {
   const cadence=60*distance/(rollout*seconds);
   const speed=3.6*distance/seconds;
   if (seconds<0.01 || seconds>86400) return {errors:{goal:t("Target must give 0.01–86,400 s.","換算タイムを0.01〜86400秒にしてください。")}};
-  const full=Math.floor(distance/track+1e-9);
-  const rest=distance-full*track;
-  const lengths=Array(full).fill(track);
-  if(rest>1e-6) lengths[v.partial==="first"?"unshift":"push"](rest);
   const base={distance,track,seconds,cadence,speed,rollout,byRpm:v.mode==="cadence",bySpeed,best,average:seconds*track/distance,lengths,rest};
   // A fastest-split target is a threshold, not a whole-race pacing plan.
   if(best)manual=[];
@@ -105,7 +122,10 @@ function splitRows() {
 }
 function draw(rebuild=true) {
   const v=values();
+  // Scale a four-split example only; saved rides always retain their actual times.
+  if(pace==="example")overrides=[21,15.5,16,17.5].map(s=>String(+(s*v.goal/70).toFixed(6)));
   model=calculate(v,overrides);
+  $("goal").readOnly=!!rival;
   fields.forEach(el=>{
     showFieldError(el,model.errors?.[el.id]);
     el.disabled=(el.id==="startType" && v.event!=="500") ||
@@ -126,7 +146,7 @@ function draw(rebuild=true) {
   document.querySelectorAll("[data-plan]").forEach((el,i)=>{
     if(rebuild) el.value=model.best?fixed(model.plan[i].target):overrides[i]||"";
     el.placeholder=model.plan?fixed(model.plan[i].target):"—";
-    el.disabled=running||model.best;
+    el.disabled=running||model.best||!!rival;
     el.setAttribute("aria-label",t("Target split ","目標区間 ")+(i+1));
     el.setAttribute("aria-invalid",String(!!model.problem && !!el.value));
   });
@@ -134,13 +154,15 @@ function draw(rebuild=true) {
 }
 $("splits").addEventListener("input",e=>{
   if(e.target.dataset.plan===undefined)return;
+  pace="manual";
   overrides[Number(e.target.dataset.plan)]=e.target.value;
   draw(false);
 });
-$("resetPlan").onclick=()=>{overrides=[];draw()};
+$("resetPlan").onclick=()=>{resetPace();draw()};
 fields.forEach(el=>el.addEventListener("input",()=>{
   if(el.id==="event") $("startType").value=el.value==="200"?"flying":"standing";
-  if(["event","track","custom","partial"].includes(el.id)) overrides=[];
+  if(["event","track","custom","partial","startType"].includes(el.id) ||
+    (el.id==="mode" && (rival||pace==="example"))) resetPace();
   if(el.id==="mode" && model.seconds) {
     const key={time:"seconds",cadence:"cadence",speed:"speed",best:"speed"}[el.value];
     $("goal").value=String(+model[key].toFixed(6));
@@ -299,6 +321,12 @@ function results(){
   $("result").innerHTML=end?(finished()?t("Final","最終"):t("Elapsed","経過"))+" · "+fixed(end.total)+" s　"+t("Total Δ","累積差")+" "+signed(end.gap)+" s":"";
   if(end && model.byRpm) $("result").textContent=t("Avg ","平均 ")+fixed(end.avgRpm)+" rpm　"+t("Δ ","目標差 ")+signed(end.rpmGap)+" rpm";
   if(end && model.bySpeed)$("result").textContent=speedSummary(data);
+  if(end && rival){
+    const ahead=end.gap<0;
+    const status=Math.abs(end.gap)<.005?t("Level","同タイム"):
+      fixed(Math.abs(end.gap))+t(ahead?" s ahead":" s behind",ahead?"秒先行":"秒遅れ");
+    $("result").textContent=fixed(end.total)+" s · "+t("vs saved ride: ","過去の自分より ")+status;
+  }
   $("clock").textContent=invalidEdits()?"—":clock(elapsed());
   document.querySelectorAll(".split").forEach((row,i)=>{
     const r=data[i];
@@ -391,6 +419,12 @@ function plot(data){
     }
   }
   chart.innerHTML='<div class="row"><h2>'+heading+'</h2><small>'+legend+'</small></div>'+svg+'</svg>';
+  if(!rate){
+    const caption=document.createElement("small");
+    caption.className="reference";
+    caption.textContent="0 s  ━  "+referenceLabel()+" · "+fixed(model.seconds)+" s";
+    chart.firstElementChild.after(caption);
+  }
 }
 window.addEventListener("resize",()=>plot(model.plan&&!invalidEdits()?differences():[]));
 translate();
