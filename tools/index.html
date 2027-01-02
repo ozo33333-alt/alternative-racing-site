@@ -7,7 +7,7 @@
     <link rel="canonical" href="https://ozo33333-alt.github.io/alternative-racing-site/tools/">
     <meta name="referrer" content="no-referrer">
     <title>ALT-R TRACK LAB | ALTERNATIVE RACING</title>
-    <link rel="stylesheet" href="lab.css?v=history2">
+    <link rel="stylesheet" href="lab.css?v=backup1">
     <script defer src="lab.js?v=rival2"></script>
   </head>
   <body>
@@ -101,8 +101,8 @@
         <p data-ja="この端末のブラウザに保存されます。ほかの端末とは自動同期されません。">Saved in this browser only. Rides do not sync across devices.</p>
         <div id="history"></div>
         <p id="status" role="status"></p>
-        <details id="transfer">
-          <summary data-ja="バックアップ・端末の移行">Backup &amp; device transfer</summary>
+        <section id="transfer">
+          <h3 class="reference" data-ja="バックアップ・端末の移行">Backup &amp; device transfer</h3>
           <p data-ja="保存済みの全記録を1つのファイルにまとめます。移行先では、そのファイルを選んで復元してください。">Download all saved rides in one file. Restore that file on your other device.</p>
           <div class="actions">
             <button id="backup" data-ja="バックアップを作成">Download backup</button>
@@ -110,7 +110,7 @@
             <input type="file" accept=".json,application/json" id="file" hidden>
           </div>
           <p id="transferStatus" role="status"></p>
-        </details>
+        </section>
       </section>
     </main>
     <section id="paper" hidden>
