@@ -6,9 +6,9 @@
   const dots = [...text("dots").children];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   // Illustrative 1 km TT, 250 m splits, 7 m rollout, 70 s target.
-  const times = [0, 20.7, 36.4, 52.3, 69.6];
+  const times = [0, 20.7, 36, 52.2, 69.6];
+  const rival = [0, 21, 36.5, 52.5, 70];
   const finish = times.at(-1);
-  const target = 17.5;
   let elapsed = reduced.matches ? finish : 0;
   let paused = reduced.matches;
   let visible = false;
@@ -20,7 +20,7 @@
     const start = times[lap - 1];
     const progress = (seconds - start) / (times[lap] - start);
     const laps = lap - 1 + progress;
-    const gap = seconds - laps * target;
+    const gap = seconds - (rival[lap-1] + progress * (rival[lap] - rival[lap-1]));
     const speed = seconds ? laps * 900 / seconds : 0;
     const ticks = Math.round(seconds * 100);
     text("clock").textContent = Math.floor(ticks / 6000) + ":" + ((ticks % 6000) / 100).toFixed(2).padStart(5, "0");
@@ -30,8 +30,8 @@
     text("speed").textContent = speed.toFixed(2);
     text("rpm").textContent = (speed / 3.6 * 60 / 7).toFixed(2);
     text("delta").textContent = (gap > 0 ? "+" : "") + gap.toFixed(2) + " s";
-    const points = times.slice(0, lap).map((time, i) => [8 + i * 96, 78 - (time - target * i) * 18]);
-    points.push([8 + laps * 96, 78 - gap * 18]);
+    const points = times.slice(0, lap).map((time, i) => [8 + i * 96, 56 - (time - rival[i]) * 75]);
+    points.push([8 + laps * 96, 56 - gap * 75]);
     text("line").setAttribute("points", points.join(" "));
     dots.forEach((dot, i) => dot.style.display = times[i + 1] <= seconds ? "" : "none");
   }
