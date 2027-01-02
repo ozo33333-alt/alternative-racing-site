@@ -213,7 +213,7 @@ function renderRecords(){
     $("history").append(line);
   }
   $("status").classList.toggle("warning",!storageOK);
-  $("status").textContent=storageOK?(historyRows.length?"":t("No saved rides. Select Save ride after finishing.","まだ記録はありません。計測後に「記録を保存」を押してください。")):t("Local storage unavailable.","このブラウザの保存データを読み込めません。");
+  $("status").textContent=storageOK?(historyRows.length?"":t("No saved records.","保存した記録はありません。")):t("Local storage unavailable.","このブラウザの保存データを読み込めません。");
   for(const button of document.querySelectorAll("#records button"))button.disabled=running;
   $("backup").disabled=running||!historyRows.length;
 }
