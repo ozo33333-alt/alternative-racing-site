@@ -247,6 +247,13 @@
         max-width: 100%;
       }
 
+      .hero-copy span:not(:first-child) {
+        font: 500 1rem/1.8 Inter, sans-serif;
+        text-wrap: balance;
+      }
+
+      .hero-copy span:nth-child(2) { margin-top: 16px; }
+
       .hero-copy::before {
         position: absolute;
         top: 0.15em;
@@ -630,12 +637,30 @@
     </style>
     <link rel="stylesheet" href="assets/coming-soon.css?v=shared-watermark">
     <link rel="stylesheet" href="assets/language.css">
-    <script defer src="assets/translations.js?v=noise1"></script>
+    <script defer src="assets/translations.js?v=journal-preview"></script>
     <link rel="stylesheet" href="assets/films.css">
     <script defer src="assets/films.js"></script>
     <link rel="stylesheet" href="assets/tool-preview.css?v=pace2">
     <script defer src="assets/tool-preview.js?v=pace2"></script>
     <link rel="stylesheet" href="assets/verse.css">
+    <style>
+      .hero .button { letter-spacing: 0; text-align: center; text-wrap: balance; }
+      @media (max-width: 1050px) {
+        .hero .hero-actions {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          max-width: 34rem;
+          gap: 8px;
+        }
+        .hero .button { padding: 10px 6px; }
+        .hero .button:last-child { grid-column: 1 / -1; }
+      }
+      @media (max-width: 600px) {
+        .hero-copy { max-width: 100%; }
+        .hero-copy span:not(:first-child) { font-size: .875rem; }
+        html[lang="en"] .hero-copy span:last-child { white-space: pre-line; }
+      }
+    </style>
     <script defer src="assets/language.js"></script>
   </head>
   <body>
@@ -654,7 +679,7 @@
       <section class="hero" aria-label="ALTERNATIVE RACING hero">
         <div class="hero-film" aria-hidden="true"></div>
         <div class="hero-inner">
-          <p class="hero-kicker">KEIRIN / ZEN / SILENCE</p>
+          <p class="hero-kicker" lang="en" translate="no">BODY / SPEECH / MIND</p>
           <h1 class="hero-title">
             <span>ALTERNATIVE</span>
             <span>RACING</span>
@@ -679,12 +704,16 @@
           </script>
           <p class="hero-copy">
             <span>No Rival. Only Reflection.</span>
-            <span>Born from Japanese racing culture.</span>
-            <span>Built for movement, silence, and discipline.</span>
+            <span>Born from Japanese keirin, another race begins within.</span>
+            <span>See it in your mind. Make it a vow.
+              Prove it with your body.</span>
           </p>
           <div class="hero-actions">
             <a class="button" href="#equipment">Explore Equipment</a>
+            <a class="button" href="#philosophy-preview">Discover Our Philosophy</a>
             <a class="button" href="journal/">Read the Journal</a>
+            <a class="button" href="#tools">Try the Tools</a>
+            <a class="button" href="#content">Watch Films</a>
           </div>
         </div>
       </section>
@@ -810,7 +839,6 @@
           </div>
         </div>
         <p class="finish-line"><span>Don’t sprint to the line.</span><span>Sprint through it.</span></p>
-        <div class="hero-actions"><a class="button" href="philosophy.html">Read the Philosophy</a></div>
       </section>
 
       <section class="section" id="journal-preview" aria-label="Journal preview">
@@ -820,7 +848,8 @@
             <h2 class="section-title">Notes from the Bank</h2>
           </div>
           <p class="lead">
-            Field notes on KEIRIN, training, silence, fear, discipline, and the invisible race within.
+            Competition. Discipline. Curiosity. Inner conflict.<br>
+            Notes on the other race. The one within.
           </p>
         </div>
 
@@ -855,44 +884,9 @@
             </div>
             <small>Field note</small>
           </a>
-          <a href="journal/fixed-gear-bike-meaning.html">
-            <span>Fixed Gear</span>
-            <h3>Fixed Gear Bike Meaning: Pros and Cons from a Track Racer in Japan</h3>
-            <small>Field note</small>
-          </a>
-          <a href="journal/keirin-in-japan.html">
-            <span>Keirin</span>
-            <h3>Keirin in Japan: A Racing Guide from Inside the Bank</h3>
-            <small>Field note</small>
-          </a>
-          <a href="journal/cycling-rollers-vs-smart-trainer.html">
-            <span>Rollers &amp; Trainers</span>
-            <h3>Cycling Rollers vs Smart Trainer: Why I Still Ride Rollers on My Balcony</h3>
-            <small>Field note</small>
-          </a>
-          <a href="journal/essay-01.html">
-            <span>Essays</span>
-            <h3>No Rival. Only Reflection. Keirin Philosophy and the Inner Race.</h3>
-            <small>Essay 01</small>
-          </a>
-          <a href="journal/essay-02.html">
-            <span>Essays</span>
-            <h3>Breath Before Speed. Cycling Breathing and the Moment Before Movement.</h3>
-            <small>Essay 02</small>
-          </a>
-          <a href="journal/essay-03.html">
-            <span>Essays</span>
-            <h3>The Line Is a Philosophy. Keirin Line Tactics and Invisible Pressure.</h3>
-            <small>Essay 03</small>
-          </a>
-          <a href="journal/why-alternative-racing.html">
-            <span>Essays</span>
-            <h3>The Other Race: Why I Call It ALTERNATIVE RACING</h3>
-            <small>Essay 04</small>
-          </a>
         </div>
         <!-- End Journal entries -->
-        <div class="hero-actions"><a class="button" href="journal/">Read the Journal</a></div>
+        <div class="hero-actions"><a class="button" href="journal/">View all articles</a></div>
       </section>
 
       <section class="section upcoming" id="tools" aria-labelledby="tools-title" data-nosnippet>
@@ -979,7 +973,7 @@
     <footer class="site-footer">
       <a href="#top" aria-label="ALTERNATIVE RACING Home">ALTERNATIVE RACING</a>
       <nav class="footer-links" aria-label="Footer navigation">
-        <a href="philosophy.html">PHILOSOPHY</a>
+        <a href="#philosophy-preview">PHILOSOPHY</a>
         <a href="contact/">CONTACT</a>
         <a href="privacy/">PRIVACY POLICY</a>
         <a href="terms.html">TERMS</a>

@@ -25,7 +25,9 @@ To publish, remove that tag and the Outline label, add the article in journal/in
 restore its category filter if needed, connect related and previous/next links,
 update visible and structured dates, then run `node scripts/seo.mjs`. Verify the canonical URL
 appears in sitemap.xml and commit the regenerated homepage and sitemap with the article.
-The script copies the marked Journal list into index.html in the same order. Use filenames relative
+Keep The Origin first and add new articles directly below it, newest first. The homepage
+features The Origin followed by the first three other entries. Run `node scripts/seo.mjs --preview-only`
+to refresh just that selection without rewriting the sitemap or robots.txt. Use filenames relative
 to journal/ for article links. Both lists use assets/journal-entries.css.
 
 Copy journal/article-template.html to a keyword slug in journal/. Remove the noindex meta tag, set the canonical and og:url to the new absolute URL, and update the metadata, JSON-LD, dates, headings, image alt and links. Add a row in journal/index.html and update adjacent articles. Remove Outline when the text is published.
