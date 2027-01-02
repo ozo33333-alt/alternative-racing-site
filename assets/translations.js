@@ -1,6 +1,11 @@
 // Match whole passages, not individual words: "bank" and "body" depend on context.
 window.altRTranslations = {
   "ja": {
+    "Tools": "ツール",
+    "Content": "コンテンツ",
+    "Coming Soon": "公開準備中",
+    "Gear ratios, cadence and race times. Training logs and race-day checklists.": "ギア比・ケイデンス・タイムの計算、トレーニング記録、レース準備のチェックリスト。",
+    "WAnoMono animation, short films and ALTERNATIVE RACING brand films.": "輪ノ者（WAnoMono）のアニメーションや映像作品、ALTERNATIVE RACINGのブランドフィルム。",
     "The Origin": "原点",
     "/ Philosophy": "/ ブランド哲学",
     "Statement": "理念",

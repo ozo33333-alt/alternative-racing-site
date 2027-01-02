@@ -22,7 +22,7 @@ if (updatedHome !== home) writeFileSync('index.html', updatedHome);
 
 const base = 'https://ozo33333-alt.github.io/alternative-racing-site/';
 const pages = [];
-for (const dir of ['', 'journal/', 'about/', 'contact/', 'privacy/']) {
+for (const dir of ['', 'journal/', 'about/', 'contact/', 'privacy/', 'tools/', 'content/']) {
   for (const name of readdirSync(dir || '.').filter(n => n.endsWith('.html'))) {
     const file = dir + name;
     const source = readFileSync(file, 'utf8');
