@@ -171,12 +171,12 @@ $("file").onchange=async e=>{
     if(file.size>12000000)throw Error();
     const list=parseBackup(await file.text());
     if(!list.length||running)throw Error();
-    if(!confirm(t("Import records? Matching IDs will be updated.","復元しますか？同じIDの記録は更新されます。")))return;
+    if(!confirm(t("Import records? Matching IDs will be updated.","記録を読み込みますか？同じIDの記録は更新されます。")))return;
     const incoming=new Set(list.map(r=>r.id));
     if(persist([...list,...historyRows.filter(r=>!incoming.has(r.id))])){
       selected="";
       renderRecords();
-      $("status").textContent=t("Imported: ","復元件数：")+list.length;
+      $("status").textContent=t("Records imported: ","読み込んだ記録：")+list.length;
     }
   }catch{
     $("status").textContent=t("Invalid backup or unsupported version.","バックアップの形式またはバージョンが正しくありません。");
