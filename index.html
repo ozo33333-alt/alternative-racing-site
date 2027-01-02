@@ -630,9 +630,9 @@
     </style>
     <link rel="stylesheet" href="assets/coming-soon.css?v=shared-watermark">
     <link rel="stylesheet" href="assets/language.css">
-    <script defer src="assets/translations.js?v=track-preview"></script>
-    <link rel="stylesheet" href="assets/tool-preview.css">
-    <script defer src="assets/tool-preview.js?v=rival1"></script>
+    <script defer src="assets/translations.js?v=pace2"></script>
+    <link rel="stylesheet" href="assets/tool-preview.css?v=pace2">
+    <script defer src="assets/tool-preview.js?v=pace2"></script>
     <link rel="stylesheet" href="assets/verse.css">
     <script defer src="assets/language.js"></script>
   </head>
@@ -898,27 +898,28 @@
             <a class="tool-link" href="tools/" aria-labelledby="track-open">
               <div class="lab-preview" aria-hidden="true">
                 <div class="demo-top"><b lang="en">ALT-R &nbsp; TRACK LAB</b><span>Demo · 6×</span></div>
-                <div class="demo-event">1 km TT / 250 m / 50 × 15 &nbsp; <span style="color:#ffdb43">PB 1:10.00</span></div>
-                <div class="demo-clock" id="demo-clock">1:09.60</div>
+                <div class="demo-event">1 km TT / <span>Standing start</span> / 250 m / 50 × 15 / 2.10 m
+                  <div class="demo-target"><span>Target</span> <b id="demo-target"></b></div>
+                </div>
+                <div class="demo-clock" id="demo-clock">0:00.00</div>
                 <div class="demo-stats">
-                  <div><small>Lap</small><b id="demo-lap">4 / 4</b></div>
-                  <div><small>km/h</small><b id="demo-speed">51.72</b></div>
-                  <div><small>rpm</small><b id="demo-rpm">123.15</b></div>
+                  <div><small>Lap</small><b id="demo-lap">1 / 4</b></div>
+                  <div><small><span>Avg speed</span><br>km/h</small><b id="demo-speed">—</b></div>
+                  <div><small><span>Est. avg cadence</span><br>rpm</small><b id="demo-rpm">—</b></div>
                 </div>
-                <div class="demo-gap">
-                  <span><span>Last lap</span> <b id="demo-last">17.40 s</b></span>
-                  <span><span>Cumulative gap</span> <b id="demo-delta">−0.40 s</b></span>
+                <div class="demo-gap" id="demo-plan-label" hidden>
+                  <span>Target splits vs even pace</span><b>Δ s</b>
                 </div>
-                <svg class="demo-graph" viewBox="0 0 400 112" fill="none">
-                  <path stroke="#393939" stroke-dasharray="3 4" d="M8 12H392M8 98H392M104 4V104M200 4V104M296 4V104M392 4V104"/>
-                  <path stroke="#ffdb43" stroke-width="1.5" d="M8 56H392"/>
-                  <polyline id="demo-line" stroke="#faf8f5" stroke-width="2.6" points="8,56 104,78.5 200,93.5 296,78.5 392,86"/>
-                  <g id="demo-dots" fill="#7edcbf" stroke="#101010" stroke-width="2">
-                    <circle cx="104" cy="78.5" r="5"/><circle cx="200" cy="93.5" r="5"/>
-                    <circle cx="296" cy="78.5" r="5"/><circle cx="392" cy="86" r="5"/>
-                  </g>
+                <div class="demo-gap" id="demo-live-label">
+                  <span><span>Last lap</span> <b id="demo-last">—</b></span>
+                  <span><span>Cumulative gap</span> <b id="demo-delta">—</b></span>
+                </div>
+                <svg class="demo-graph" viewBox="0 0 400 154" fill="none">
+                  <g id="demo-plan" font-size="14" fill="#faf8f5" text-anchor="middle"></g>
+                  <g id="demo-grid" font-size="14" fill="#b9b7b4"></g>
+                  <polyline id="demo-line" stroke="#faf8f5" stroke-width="2.6"/>
+                  <g id="demo-dots" stroke="#101010" stroke-width="2"></g>
                 </svg>
-                <div class="demo-axis"><span>0</span><span>250</span><span>500</span><span>750</span><span>1000 m</span></div>
               </div>
               <div class="tool-copy">
                 <h3 id="track-name" lang="en">ALT-R TRACK LAB</h3>

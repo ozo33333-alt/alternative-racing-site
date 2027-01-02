@@ -101,6 +101,8 @@ aside{border-right:1px solid var(--line);padding-right:25px}
 }
 #records{padding:28px 0 60px;border-top:1px solid var(--line)}
 #save,#print{background:var(--red);border:0}
+#ride-actions{justify-content:flex-end}
+#notes p:empty{display:none}
 .notebook{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:24px 0 36px}
 #items>div{display:flex;align-items:center;gap:8px;margin:10px 0}
 #items button{flex:none}
@@ -117,11 +119,8 @@ aside{border-right:1px solid var(--line);padding-right:25px}
 #items input{margin:0}
 #items input[type=checkbox]{width:20px;flex:none;accent-color:var(--red)}
 #records p{margin-top:12px}
-#transfer{border-top:1px solid var(--line);margin-top:24px;padding-top:16px}
-#transfer h3{margin:0 0 8px}
-#transfer .actions{margin-top:16px}
 #notice,#transferStatus{color:#7edcbf}
-#records .warning{color:var(--gold)}
+#status,#records .warning{color:var(--gold)}
 .saved{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
 .selected{box-shadow:inset 3px 0 var(--red);padding-left:12px}
 .reporting main{display:none}

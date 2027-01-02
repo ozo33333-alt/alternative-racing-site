@@ -7,8 +7,8 @@
     <link rel="canonical" href="https://ozo33333-alt.github.io/alternative-racing-site/tools/">
     <meta name="referrer" content="no-referrer">
     <title>ALT-R TRACK LAB | ALTERNATIVE RACING</title>
-    <link rel="stylesheet" href="lab.css?v=backup1">
-    <script defer src="lab.js?v=rival2"></script>
+    <link rel="stylesheet" href="lab.css?v=records6">
+    <script defer src="lab.js?v=pace7"></script>
   </head>
   <body>
     <header>
@@ -72,6 +72,7 @@
           <div id="splits"></div>
           <p id="error" role="alert"></p>
           <div id="chart"></div>
+          <div id="planChart"></div>
         </section>
       </div>
       <section id="records">
@@ -79,11 +80,9 @@
           <h2 data-ja="走行ノート">Session notes</h2>
           <div class="actions">
             <button id="newRun" data-ja="新規">New</button>
-            <button id="save" data-ja="記録を保存">Save ride</button>
             <button id="report" data-ja="A4レポート">A4 report</button>
           </div>
         </div>
-        <p id="notice" role="status"></p>
         <div class="notebook">
           <div>
             <h3 data-ja="準備チェックリスト">Race checklist</h3>
@@ -95,22 +94,22 @@
             <label><span data-ja="機材">Equipment</span><textarea id="gear" rows="2"></textarea></label>
             <label><span data-ja="反省">Reflection</span><textarea id="reflection" rows="2"></textarea></label>
             <label><span data-ja="次回の改善">Next session</span><textarea id="improvement" rows="2"></textarea></label>
+            <div class="actions" id="ride-actions">
+              <button id="restore" data-ja="記録を読み込む">Load records</button>
+              <button id="save" data-ja="記録を保存">Save ride</button>
+              <input type="file" accept=".json,application/json" id="file" hidden>
+            </div>
+            <p id="notice" role="status"></p>
+            <p id="transferStatus" role="status"></p>
           </div>
         </div>
-        <h2 data-ja="保存した記録">Saved rides</h2>
-        <p data-ja="この端末のブラウザに保存されます。ほかの端末とは自動同期されません。">Saved in this browser only. Rides do not sync across devices.</p>
+        <div class="row">
+          <h2 data-ja="保存した記録">Saved rides</h2>
+          <button id="backup" data-ja="全記録をファイルに保存">Save all to file</button>
+        </div>
+        <p data-ja="記録はこの端末のブラウザに保存されます。別の端末で使用する場合は、ファイルに保存してください。">Records are saved in this browser on this device. To use them on another device, save them to a file.</p>
         <div id="history"></div>
         <p id="status" role="status"></p>
-        <section id="transfer">
-          <h3 class="reference" data-ja="バックアップ・端末の移行">Backup &amp; device transfer</h3>
-          <p data-ja="保存済みの全記録を1つのファイルにまとめます。移行先では、そのファイルを選んで復元してください。">Download all saved rides in one file. Restore that file on your other device.</p>
-          <div class="actions">
-            <button id="backup" data-ja="バックアップを作成">Download backup</button>
-            <button id="restore" data-ja="ファイルから復元">Restore from file</button>
-            <input type="file" accept=".json,application/json" id="file" hidden>
-          </div>
-          <p id="transferStatus" role="status"></p>
-        </section>
       </section>
     </main>
     <section id="paper" hidden>
@@ -120,6 +119,6 @@
       </div>
       <article id="sheet"></article>
     </section>
-    <script src="records.js?v=history3" defer></script>
+    <script src="records.js?v=records6" defer></script>
   </body>
 </html>

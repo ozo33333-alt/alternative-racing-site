@@ -71,9 +71,9 @@ function validRecord(r){
 function parseBackup(raw){
   const data=JSON.parse(raw.replace(/^\uFEFF/,""));
   if(!Array.isArray(data?.records))throw Error();
-  if(data.version!==1)throw Error(t("Unsupported backup version.","このバージョンのバックアップには対応していません。"));
+  if(data.version!==1)throw Error(t("Unsupported file version.","このバージョンの記録ファイルには対応していません。"));
   if(!data.records.every(validRecord)||new Set(data.records.map(r=>r.id)).size!==data.records.length)
-    throw Error(t("Some rides are incomplete or duplicated.","記録に不足または重複があります。元の端末で再度バックアップを作成してください。"));
+    throw Error(t("Some rides are incomplete or duplicated.","記録に不足または重複があります。元の端末で再度記録ファイルを作成してください。"));
   return data.records;
 }
 try{
@@ -134,7 +134,6 @@ function replaceCurrent(r){
     if(!model.plan)resetPace();
   }
   for(const key of noteKeys)$(key).value=r?.notes[key]||"";
-  prevEvent=$("event").value;
   edits=[]; stamps=[]; origin=null;
   $("notice").textContent="";
   draw();
@@ -188,7 +187,7 @@ $("pace").onchange=()=>{
 function renderRecords(){
   renderPace();
   if(running)$("notice").textContent="";
-  $("save").textContent=selected?t("Update record","上書き保存"):laps.length?t("Save ride","記録を保存"):t("Save plan","計画を保存");
+  $("save").textContent=selected?t("Update record","上書き保存"):t("Save ride","記録を保存");
   $("history").replaceChildren();
   for(const record of historyRows){
     const v=record.settings;
@@ -214,7 +213,7 @@ function renderRecords(){
     $("history").append(line);
   }
   $("status").classList.toggle("warning",!storageOK);
-  $("status").textContent=storageOK?(historyRows.length?"":t("No saved rides. Select Save ride after finishing.","まだ記録はありません。計測後に「記録を保存」を押してください。")):t("Local storage unavailable.","このブラウザの保存データを読み込めません。");
+  $("status").textContent=storageOK?(historyRows.length?"":t("No saved records.","保存した記録はありません。")):t("Local storage unavailable.","このブラウザの保存データを読み込めません。");
   for(const button of document.querySelectorAll("#records button"))button.disabled=running;
   $("backup").disabled=running||!historyRows.length;
 }
@@ -234,7 +233,7 @@ $("file").onchange=async e=>{
   const status=$("transferStatus");
   status.classList.add("warning");
   status.textContent="";
-  const wrongFile=t("Choose a TRACK LAB backup (alt-r-track-lab-….json), not a PDF.","TRACK LABで作成したバックアップ（alt-r-track-lab-….json）を選んでください。PDFは復元できません。");
+  const wrongFile=t("Choose a TRACK LAB records file (.json), not a PDF.","TRACK LABの記録ファイル（.json）を選んでください。PDFは読み込めません。");
   if(file.size>12000000){status.textContent=t("File exceeds 12 MB.","ファイルが12 MBを超えています。");return}
   let raw;
   try{raw=await file.text()}catch{
@@ -246,15 +245,15 @@ $("file").onchange=async e=>{
     status.textContent=error instanceof SyntaxError?wrongFile:error.message||wrongFile;
     return;
   }
-  if(!list.length){status.textContent=t("This backup contains no rides.","このバックアップには記録がありません。");return}
-  if(running){status.textContent=t("Finish timing before restoring.","計測終了後に復元してください。");return}
-  if(confirm(t("Restore "+list.length+" records? Matching records will be updated.",list.length+"件を復元しますか？同じ記録は上書きされます。"))){
+  if(!list.length){status.textContent=t("This file contains no rides.","この記録ファイルには記録がありません。");return}
+  if(running){status.textContent=t("Finish timing before loading.","計測終了後に読み込んでください。");return}
+  if(confirm(t("Load "+list.length+" records? Matching records will be updated.",list.length+"件を読み込みますか？同じ記録は上書きされます。"))){
     const incoming=new Set(list.map(r=>r.id));
     if(persist([...list,...historyRows.filter(r=>!incoming.has(r.id))])){
       selected="";
       renderRecords();
       status.classList.remove("warning");
-      status.textContent=t("Records restored: ","復元した記録：")+list.length;
+      status.textContent=t("Records loaded: ","読み込んだ記録：")+list.length;
     }
   }
 };

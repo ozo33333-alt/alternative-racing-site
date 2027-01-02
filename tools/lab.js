@@ -14,6 +14,7 @@ const today = () => {
 $("date").value = today();
 const values = () => Object.fromEntries(fields.map(el => [el.id,el.value]));
 let overrides = [], laps = [], running = false, model;
+let setupDistance = Number($("event").value);
 let pace = "example", rival = "";
 function resetPace(){
   pace="even";
@@ -122,6 +123,7 @@ function splitRows() {
 }
 function draw(rebuild=true) {
   const v=values();
+  setupDistance=Number(v.event);
   // Scale a four-split example only; saved rides always retain their actual times.
   if(pace==="example")overrides=[21,15.5,16,17.5].map(s=>String(+(s*v.goal/70).toFixed(6)));
   model=calculate(v,overrides);
@@ -159,17 +161,18 @@ $("splits").addEventListener("input",e=>{
   draw(false);
 });
 $("resetPlan").onclick=()=>{resetPace();draw()};
-let prevEvent=$("event").value;
 fields.forEach(el=>el.addEventListener("input",()=>{
   if(el.id==="event"){
     $("startType").value=el.value==="200"?"flying":"standing";
-    // Keep the same average speed when switching distance in time mode.
-    if($("mode").value==="time" && positive($("goal").value))
-      $("goal").value=String(+($("goal").value*Number(el.value)/Number(prevEvent)).toFixed(6));
-    prevEvent=el.value;
+    const goal=$("goal");
+    if($("mode").value==="time" && positive(goal.value)){
+      goal.value=String(+(Number(goal.value)*Number(el.value)/setupDistance).toFixed(6));
+    }
   }
   if(["event","track","custom","partial","startType"].includes(el.id) ||
     (el.id==="mode" && (rival||pace==="example"))) resetPace();
+  if(el.id==="event" && el.value==="1000" && $("mode").value==="time" &&
+    courseOf(values())?.track===250)pace="example";
   if(el.id==="mode" && model.seconds) {
     const key={time:"seconds",cadence:"cadence",speed:"speed",best:"speed"}[el.value];
     $("goal").value=String(+model[key].toFixed(6));
@@ -347,8 +350,8 @@ function results(){
     }
     const out=actual.querySelector("output");
     const rate=model.byRpm||model.bySpeed;
-    out.innerHTML=r?(finished()?"":"<b>"+fixed(r.lap)+"</b>")+(rate?"":diffText(r.delta)):"—";
-    total.querySelector("output").innerHTML=r?"<b>"+fixed(r.total)+"</b>"+(rate?"":diffText(r.gap)):"—";
+    out.innerHTML=r?(finished()?"":fixed(r.lap))+(rate?"":diffText(r.delta)):"—";
+    total.querySelector("output").innerHTML=r?fixed(r.total)+(rate?"":diffText(r.gap)):"—";
     if(rate){
       const plan=model.plan?.[i];
       const labels=t(["Plan","Split","Split Δ","Avg","Avg Δ"],["区間目標","区間平均","区間差","累積平均","累積差"]);
@@ -392,6 +395,8 @@ function timing(){
 sections.push(timing);
 function plot(data){
   const chart=$("chart");
+  const preview=$("planChart");
+  preview.replaceChildren();
   if(!model.plan){chart.replaceChildren();return}
   const width=chart.clientWidth<540?330:680;
   const rate=model.byRpm||model.bySpeed;
@@ -401,7 +406,7 @@ function plot(data){
     model.byRpm?t("Cumulative avg cadence gap · rpm","累積平均ケイデンス差 · rpm"):t("Cumulative gap","累積タイム差");
   const legend=rate?t("+ Above target / − Below target","＋ 目標超過 ／ − 目標未満"):t("+ Behind / − Ahead","＋ 遅れ ／ − 先行");
   const points=data.map(r=>[r.at,model.best?r.speedDelta:model.bySpeed?r.speedGap:model.byRpm?r.rpmGap:r.gap]);
-  const high=Math.max(1,...points.map(([,g])=>Math.ceil(Math.abs(g)*11.5)/10));
+  const high=Math.max(1,...points.map(([,g])=>Math.ceil(Math.abs(g)*10)/10));
   const left=Math.max(48,8*signed(high).length+6);
   const x=d=>left+(width-left-31)*d/model.distance;
   const y=gap=>106-77*gap/high;
@@ -431,7 +436,34 @@ function plot(data){
     caption.className="reference";
     caption.textContent="0 s  ━  "+referenceLabel()+" · "+fixed(model.seconds)+" s";
     chart.firstElementChild.after(caption);
+    if(!running && !laps.length && model.plan.length>1){
+      drawPlanProfile(preview,width);
+    }
   }
+}
+// Compare the plan to even pace separately from the rider's measured gap.
+function drawPlanProfile(container,width){
+  const points=model.plan.map(({at,goal})=>[at,goal-model.seconds*at/model.distance]);
+  const peak=Math.max(...points.map(([,gap])=>Math.abs(gap)));
+  if(peak<0.005)return;
+  const heading=t("Target splits vs even pace","目標配分と均等配分の差");
+  const left=Math.max(48,8*signed(peak).length+10);
+  const x=d=>left+(width-left-32)*d/model.distance;
+  const y=gap=>80-48*gap/peak;
+  let svg='<svg role="img" aria-label="'+heading+'" viewBox="0 0 '+width+' 180" style="display:block;width:100%;fill:currentColor;font:12px Arial,sans-serif">';
+  svg+='<path d="M'+left+' 80H'+(width-16)+'" stroke="#888" stroke-dasharray="4 4"/>';
+  svg+='<text x="'+(left-6)+'" y="84" text-anchor="end">0 s</text>';
+  svg+='<polyline fill="none" stroke="#ffdb43" stroke-width="2" points="'+[[0,0],...points].map(([d,g])=>x(d)+","+y(g)).join(" ")+'"/>';
+  let prev=-Infinity;
+  for(const [d,g] of points){
+    const px=x(d),py=y(g);
+    svg+='<circle cx="'+px+'" cy="'+py+'" r="4" fill="#ffdb43"/>';
+    if(d<model.distance-0.001 && (px-prev<60 || x(model.distance)-px<60))continue;
+    prev=px;
+    svg+='<text text-anchor="middle" x="'+px+'" y="'+(py+(g<0?20:-12))+'">'+signed(g)+' s</text>';
+    svg+='<text text-anchor="middle" x="'+px+'" y="170">'+(+d.toFixed(2))+'m</text>';
+  }
+  container.innerHTML='<h2>'+heading+'</h2><small>'+t("Cumulative seconds · dashed line = even pace","累積秒差 · 破線は均等配分")+'</small>'+svg+'</svg>';
 }
 window.addEventListener("resize",()=>plot(model.plan&&!invalidEdits()?differences():[]));
 translate();
