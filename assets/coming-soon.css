@@ -1,22 +1,10 @@
 .section[id] { scroll-margin-top: 64px; }
 
 .upcoming {
-  position: relative;
-  isolation: isolate;
   min-height: calc(100svh - 64px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
-}
-
-.upcoming::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url("../logo.png") right center / contain no-repeat;
-  opacity: 0.1;
-  pointer-events: none;
 }
 
 .upcoming .eyebrow::before {
