@@ -1,0 +1,243 @@
+"use strict";
+const storeKey="alt-r.track-lab.v1";
+const noteKeys=["gear","reflection","improvement"];
+const presets=[["Helmet","ヘルメット"],["Shoes","シューズ"],["Tyre pressure","空気圧"],["Chain tension","チェーンの張り"]];
+let checklist=presets.map((_,preset)=>({preset,done:false}));
+let selected="", historyRows=[], storageOK=true;
+const itemName=item=>item.preset===undefined?item.name:t(...presets[item.preset]);
+function node(tag,text){
+  const el=document.createElement(tag);
+  if(text!==undefined)el.textContent=text;
+  return el;
+}
+function action(label,handler){
+  const el=node("button",label);
+  el.onclick=handler;
+  return el;
+}
+function renderItems(){
+  $("items").replaceChildren();
+  checklist.forEach((item,i)=>{
+    const line=node("div"), box=node("input"), name=node("input");
+    box.type="checkbox";
+    box.checked=item.done;
+    box.setAttribute("aria-label",t("Ready ","準備済み ")+(i+1));
+    box.onchange=()=>item.done=box.checked;
+    name.value=itemName(item);
+    name.setAttribute("aria-label",t("Item ","準備項目 ")+(i+1));
+    name.oninput=()=>{
+      delete item.preset;
+      item.name=name.value;
+    };
+    line.append(box,name,action(t("Remove","削除"),()=>{checklist.splice(i,1);renderItems()}));
+    $("items").append(line);
+  });
+}
+$("add").onclick=()=>{
+  checklist.push({name:"",done:false});
+  renderItems();
+  $("items").lastElementChild.children[1].focus();
+};
+$("uncheck").onclick=()=>{
+  checklist.forEach(item=>item.done=false);
+  renderItems();
+};
+
+function snapshot(){
+  return {id:selected||Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-"),settings:values(),manual:Array.from(model.plan||[],(_,i)=>overrides[i]||""),
+    laps:[...laps],notes:Object.fromEntries(noteKeys.map(k=>[k,$(k).value])),checklist:structuredClone(checklist)};
+}
+function validRecord(r){
+  if(!r || typeof r.id!=="string" || !/^[a-zA-Z0-9-]{1,80}$/.test(r.id))return false;
+  const v=r.settings;
+  if(!v || !fields.every(el=>typeof v[el.id]==="string") || v.venue.length>150)return false;
+  for(const el of fields.filter(el=>el.tagName==="SELECT")){
+    if(![...el.options].some(opt=>opt.value===v[el.id])) return false;
+  }
+  if(v.event!=="500" && v.startType!==(v.event==="200"?"flying":"standing"))return false;
+  if(!Array.isArray(r.manual)||!r.manual.every(x=>typeof x==="string"))return false;
+  const m=calculate(v,r.manual);
+  if(!m.plan || r.manual.length!==m.plan.length || !Array.isArray(r.laps) ||
+    (r.laps.length && r.laps.length!==m.plan.length) ||
+    !r.laps.every(x=>Number.isFinite(x)&&x>0&&x<=999999))return false;
+  if(!r.notes||!noteKeys.every(k=>typeof r.notes[k]==="string"))return false;
+  return Array.isArray(r.checklist)&&r.checklist.every(item=>item&&typeof item.done==="boolean"&&
+    (item.preset===undefined?typeof item.name==="string":Number.isInteger(item.preset)&&!!presets[item.preset]));
+}
+function parseBackup(raw){
+  const data=JSON.parse(raw);
+  if(data?.version!==1||!Array.isArray(data.records)||!data.records.every(validRecord)||
+      new Set(data.records.map(r=>r.id)).size!==data.records.length)throw Error("Invalid backup");
+  return data.records;
+}
+try{
+  const raw=localStorage.getItem(storeKey);
+  if(raw!==null)historyRows=parseBackup(raw);
+}catch{storageOK=false}
+const serialize=rows=>JSON.stringify({version:1,records:rows});
+function persist(rows){
+  try{
+    if(!storageOK)throw Error();
+    localStorage.setItem(storeKey,serialize(rows));
+    historyRows=rows;
+    return true;
+  }catch{
+    alert(t("Could not save. Check browser storage.","保存できませんでした。ブラウザの保存設定や空き容量をご確認ください。"));
+    return false;
+  }
+}
+function ready(){
+  if(running||!model.plan||invalidEdits()||(!finished()&&laps.length)){
+    $("notice").textContent=t("Finish timing and correct any invalid fields.","計測を終了し、入力エラーを修正してください。");
+    return false;
+  }
+  return true;
+}
+$("save").onclick=()=>{
+  if(!ready())return;
+  const r=snapshot();
+  if(!validRecord(r))return;
+  if(selected&&!confirm(t("Update this saved record?","選択中の記録を上書きしますか？")))return;
+  if(persist([r,...historyRows.filter(x=>x.id!==r.id)])){
+    selected=r.id;
+    renderRecords();
+    $("notice").textContent=t("Saved on this device.","この端末に保存しました。");
+  }
+};
+function replaceCurrent(r){
+  if(running||!confirm(t("Replace unsaved changes?","未保存の変更を破棄して切り替えますか？")))return;
+  selected=r?.id||"";
+  if(r){
+    for(const el of fields)el.value=r.settings[el.id];
+    overrides=[...r.manual];
+    laps=[...r.laps];
+    checklist=structuredClone(r.checklist);
+  }else{
+    $("date").value=today();
+    laps=[];
+    checklist=checklist.filter(x=>itemName(x).trim()).map(item=>({...item,done:false}));
+    if(!model.plan)overrides=[];
+  }
+  for(const key of noteKeys)$(key).value=r?.notes[key]||"";
+  edits=[]; stamps=[]; origin=null;
+  $("notice").textContent="";
+  draw();
+  window.scrollTo(0,0);
+}
+$("newRun").onclick=()=>replaceCurrent(null);
+function renderRecords(){
+  $("save").textContent=selected?t("Update record","上書き保存"):t("Save locally","端末に保存");
+  $("history").replaceChildren();
+  for(const record of historyRows){
+    const v=record.settings;
+    const line=node("div");
+    line.className="row saved";
+    if(record.id===selected)line.classList.add("selected");
+    line.append(node("strong",v.date+" · "+(v.venue||"—")+" · "+v.event+" m · "+(record.laps.length?fixed(sum(record.laps))+" s":t("Plan","計画"))));
+    const buttons=node("div");
+    buttons.className="actions";
+    buttons.append(action(t("Open","開く"),()=>replaceCurrent(record)),
+      action(t("Reuse list","リスト再利用"),()=>{
+        if(!confirm(t("Replace the current checklist?","現在のリストを入れ替えますか？")))return;
+        checklist=structuredClone(record.checklist).map(x=>({...x,done:false}));
+        renderItems();
+      }),
+      action(t("Delete","削除"),()=>{
+        if(confirm(t("Delete saved record?","保存した記録を削除しますか？"))&&persist(historyRows.filter(x=>x.id!==record.id))){
+          if(record.id===selected)selected="";
+          renderRecords();
+        }
+      }));
+    line.append(buttons);
+    $("history").append(line);
+  }
+  $("status").textContent=storageOK?(historyRows.length?"":t("No records yet.","保存した記録はありません。")):t("Local storage unavailable.","端末内の保存データを読み込めません。");
+  for(const button of document.querySelectorAll("#records button"))button.disabled=running;
+  $("backup").disabled=running||!historyRows.length;
+}
+$("backup").onclick=()=>{
+  const link=node("a");
+  link.href=URL.createObjectURL(new Blob([serialize(historyRows)],{type:"application/json"}));
+  link.download="alt-r-track-lab-"+today()+".json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+};
+$("restore").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  e.target.value="";
+  try{
+    if(file.size>12000000)throw Error();
+    const list=parseBackup(await file.text());
+    if(!list.length||running)throw Error();
+    if(!confirm(t("Import records? Matching IDs will be updated.","復元しますか？同じIDの記録は更新されます。")))return;
+    const incoming=new Set(list.map(r=>r.id));
+    if(persist([...list,...historyRows.filter(r=>!incoming.has(r.id))])){
+      selected="";
+      renderRecords();
+      $("status").textContent=t("Imported: ","復元件数：")+list.length;
+    }
+  }catch{
+    $("status").textContent=t("Invalid backup or unsupported version.","バックアップの形式またはバージョンが正しくありません。");
+  }
+};
+$("retry").addEventListener("click",()=>{
+  if(laps.length)return;
+  selected="";
+  $("notice").textContent="";
+  renderRecords();
+});
+sections.push(()=>{renderItems();renderRecords()});
+
+function showReport(){
+  const sheet=$("sheet");
+  const v=values();
+  const option=id=>$(id).selectedOptions[0].textContent;
+  sheet.replaceChildren(node("h1","ALT-R TRACK LAB"),node("h2",v.date+" / "+(v.venue||"—")));
+  sheet.append(node("p",[
+    option("event"),option("startType"),(v.track==="custom"?v.custom:v.track)+" m",
+    v.front+" × "+v.rear+" T",v.tyre+" m",t("Manual timing","手動計測"),
+    v.goal+(v.mode==="time"?" s":" rpm")
+  ].join("  /  ")));
+  const summary=$("metrics").cloneNode(true);
+  summary.id="reportMetrics";
+  sheet.append(summary);
+  if(v.startType==="standing")sheet.append(node("p",t("Averages exclude starting acceleration.","平均値はスタート加速を含まない等速換算です。")));
+  sheet.append(node("h3",$("result").textContent||t("Plan only","計画のみ")));
+  const table=node("table");
+  const head=table.createTHead().insertRow();
+  for(const text of t(["#","Split m","Total m","Plan s","Split s","Δ s","Total s","Total Δ s"],
+    ["#","区間m","累積m","目標秒","実測秒","差秒","累積秒","累積差秒"]))head.append(node("th",text));
+  const body=table.createTBody();
+  const data=differences();
+  model.plan.forEach(({d,at,target},i)=>{
+    const row=body.insertRow(), r=data[i];
+    const cells=r?[fixed(r.lap),signed(r.delta),fixed(r.total),signed(r.gap)]:["—","—","—","—"];
+    for(const value of [i+1,+d.toFixed(3),+at.toFixed(3),fixed(target),...cells])row.insertCell().textContent=value;
+  });
+  const graph=$("chart").cloneNode(true);
+  graph.id="reportChart";
+  sheet.append(table,graph);
+  sheet.append(node("h3",t("Race checklist","準備チェックリスト")));
+  checklist.forEach(item=>sheet.append(node("p",(item.done?"[x] ":"[ ] ")+itemName(item))));
+  for(const k of noteKeys)sheet.append(node("h3",$(k).previousElementSibling.textContent),node("p",$(k).value||"—"));
+}
+let previousY=0;
+$("report").onclick=()=>{
+  if(!ready())return;
+  previousY=scrollY;
+  showReport();
+  document.body.classList.add("reporting");
+  $("paper").hidden=false;
+  window.scrollTo(0,0);
+};
+$("print").onclick=()=>window.print();
+$("back").onclick=()=>{
+  document.body.classList.remove("reporting");
+  $("sheet").replaceChildren();
+  $("paper").hidden=true;
+  window.scrollTo(0,previousY);
+};
+sections.push(()=>{if(!$("paper").hidden)showReport()});
+translate();
