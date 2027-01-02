@@ -247,6 +247,13 @@
         max-width: 100%;
       }
 
+      .hero-copy span:not(:first-child) {
+        font: 500 1rem/1.8 Inter, sans-serif;
+        text-wrap: balance;
+      }
+
+      .hero-copy span:nth-child(2) { margin-top: 16px; }
+
       .hero-copy::before {
         position: absolute;
         top: 0.15em;
@@ -630,12 +637,30 @@
     </style>
     <link rel="stylesheet" href="assets/coming-soon.css?v=shared-watermark">
     <link rel="stylesheet" href="assets/language.css">
-    <script defer src="assets/translations.js?v=noise1"></script>
+    <script defer src="assets/translations.js?v=hero-vow"></script>
     <link rel="stylesheet" href="assets/films.css">
     <script defer src="assets/films.js"></script>
     <link rel="stylesheet" href="assets/tool-preview.css?v=pace2">
     <script defer src="assets/tool-preview.js?v=pace2"></script>
     <link rel="stylesheet" href="assets/verse.css">
+    <style>
+      .hero .button { letter-spacing: 0; text-align: center; text-wrap: balance; }
+      @media (max-width: 1050px) {
+        .hero .hero-actions {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          max-width: 34rem;
+          gap: 8px;
+        }
+        .hero .button { padding: 10px 6px; }
+        .hero .button:last-child { grid-column: 1 / -1; }
+      }
+      @media (max-width: 600px) {
+        .hero-copy { max-width: 100%; }
+        .hero-copy span:not(:first-child) { font-size: .875rem; }
+        html[lang="en"] .hero-copy span:last-child { white-space: pre-line; }
+      }
+    </style>
     <script defer src="assets/language.js"></script>
   </head>
   <body>
@@ -679,12 +704,16 @@
           </script>
           <p class="hero-copy">
             <span>No Rival. Only Reflection.</span>
-            <span>Born from Japanese racing culture.</span>
-            <span>Built for movement, silence, and discipline.</span>
+            <span>Born from Japanese keirin, another race begins within.</span>
+            <span>See it in your mind. Make it a vow.
+              Prove it with your body.</span>
           </p>
           <div class="hero-actions">
             <a class="button" href="#equipment">Explore Equipment</a>
+            <a class="button" href="#philosophy-preview">Discover Our Philosophy</a>
             <a class="button" href="journal/">Read the Journal</a>
+            <a class="button" href="#tools">Try the Tools</a>
+            <a class="button" href="#content">Watch Films</a>
           </div>
         </div>
       </section>
