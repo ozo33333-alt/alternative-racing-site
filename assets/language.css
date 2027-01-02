@@ -32,14 +32,40 @@
   background: var(--red);
 }
 .language-picker button:focus-visible { outline: 1px solid var(--ink); }
-@media (max-width: 900px) {
-  .site-header:has(.language-picker) {
+.site-header .site-nav a[aria-current="page"] {
+  color: var(--ink);
+  text-decoration: underline var(--red) 2px;
+  text-underline-offset: 6px;
+}
+@media (max-width: 980px) {
+  .site-header:has(.site-nav) {
     flex-flow: row wrap;
     align-items: center;
-    gap: 16px 6px;
+    gap: 14px 6px;
+    padding-block: 17px 4px;
   }
   .language-picker { margin-right: -9px; }
-  .site-header .site-nav { order: 1; width: 100%; }
+  .site-header .site-nav {
+    display: flex;
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+    font-size: .75rem;
+    letter-spacing: 0;
+  }
+  .site-header .site-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 440px) {
+  .site-header .site-nav { text-transform: none; }
+}
+@media (max-width: 360px) {
+  .site-header .site-nav { font-size: .6875rem; }
 }
 @media (max-width: 390px) {
   .site-header .brand-mark { font-size: .66rem; letter-spacing: 0; gap: 8px; }

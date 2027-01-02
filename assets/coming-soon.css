@@ -1,0 +1,45 @@
+.upcoming {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.upcoming .site-header { position: static; }
+.upcoming main {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  padding-block: 72px;
+}
+
+.upcoming .eyebrow::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 36px;
+  height: 2px;
+  margin-right: 14px;
+  background: var(--red);
+}
+
+.upcoming h1 {
+  font: 900 8rem/1 Inter, sans-serif;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.upcoming .page-lead {
+  margin-top: 32px;
+  max-width: 32em;
+  text-wrap: balance;
+}
+
+@media (max-width: 980px) {
+  .upcoming h1 { font-size: 5rem; }
+}
+@media (max-width: 600px) {
+  .upcoming h1 { font-size: 3.5rem; }
+}
+@media (max-width: 360px) {
+  .upcoming h1 { font-size: 3rem; }
+}
