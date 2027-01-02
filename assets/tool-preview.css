@@ -70,7 +70,8 @@
 }
 .demo-stats div + div { border-left: 1px solid var(--line); }
 .demo-stats b { display: block; font-size: 1.45rem; }
-.demo-gap { margin-top: 22px; gap: 6px; }
+.demo-gap { margin-top: 22px; gap: 6px; min-height: 2.8em; }
+.demo-gap[hidden] { display: none; }
 .demo-gap b { white-space: nowrap; }
 .demo-graph { width: 100%; display: block; }
 .demo-target { color: #ffdb43; margin-top: 6px; }

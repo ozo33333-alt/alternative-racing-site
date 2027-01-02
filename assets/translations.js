@@ -8,6 +8,7 @@ window.altRTranslations = {
     "Play demo": "デモを再生",
     "Demo · 6×": "デモ · 6倍速",
     "Standing start": "スタンディング",
+    "Target splits vs even pace": "目標配分と均等配分の差",
     "Target": "目標",
     "Avg speed": "累積平均速度",
     "Est. avg cadence": "推定平均ケイデンス",
